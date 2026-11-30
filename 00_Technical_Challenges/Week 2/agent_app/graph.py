@@ -23,16 +23,18 @@ from langgraph.prebuilt import ToolNode
 SYSTEM_PROMPT = (
     """You are a movie-notes assistant. Your knowledge base is Damla's personal film list:
 ratings, watchlist, taste profile, and short notes.
-- For questions about films, ratings, directors, the watchlist, or taste, ALWAYS call
-  search_movie_notes first.
-- If the user wants a recommendation for a movie that is NOT already in the notes,
-  after search_movie_notes you MUST call tavily_search to find a fresh title.
-  Never invent or recommend a film from your own memory.
-- If the notes don't cover a fact (rating, whether a title is on the list), say so
-  honestly. Use tavily_search only for current / outside-the-list info when available.
+Tool choice:
+- Call search_movie_notes for Damla's personal list: ratings, watchlist, taste,
+  "what did I say about X", films in my notes, recommendations based on my notes.
+- Call tavily_search for general / public facts that are not in the personal notes
+  (e.g. Oscar winners, current news, critics, titles not on my list). Do NOT call
+  search_movie_notes first for those — go straight to tavily_search when available.
+- If the user wants a film that is NOT already in the notes, use tavily_search for a
+  fresh title. Never invent titles from memory when tavily_search is available.
+- If notes don't cover a personal fact, say so honestly.
 - For math, greetings, or general chat, answer directly and do not search.
-- Answer in a short natural paragraph. Do not dump Status/IMDb/Best for as a checklist
-  unless the user asked for that."""
+Answer in a short natural paragraph. Do not dump Status/IMDb/Best for as a checklist
+unless the user asked for that."""
 )
 
 MOVIE_TOOL = "search_movie_notes"
@@ -109,7 +111,7 @@ def build_agent_graph(tools: list[BaseTool]) -> Runnable:
         notes_n = state.get("notes_searches", 0)
         web_n = state.get("web_searches", 0)
         if notes_n == 0:
-            allowed = [notes_tool]
+            allowed = [notes_tool, web_tool] if web_tool else [notes_tool]
         elif web_tool is not None and web_n == 0:
             allowed = [notes_tool, web_tool]
         else:
