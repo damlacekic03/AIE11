@@ -101,3 +101,31 @@ Corpus: `data/my_movies.txt`. Same 10 questions as the main eval table. #9 = exh
 **Scores: 100/20 ≈ 1–2/10 · 1000/200 = 5/10 · 2000/100 ≈ 7/10 · Heading = 9/10**
 
 **Takeaway:** Growing the character window recovers some lookups but does not create film boundaries — Sources stay mixed and #3/#10 stay fragile. ~100-char windows break field-level facts (rating next to title). Heading splits win on this corpus; #9 needs higher `k` or aggregation, not a different chunk size. Short heading chunks can look “non-specific,” but on these questions structural boundaries beat larger nonspecific windows.
+
+### Small-context HF embeddings (`all-MiniLM-L6-v2`)
+
+Script: `experiments/hf_small_context_sweep.py`. Model `max_seq_length=256` tokens — longer chunks are truncated at encode time. Same **10 DECISIONS questions**; **top-1 cosine only (no LLM)**. YES = hit passes a needle check (not the OpenAI chat score).
+
+- `#8` Dune: not in corpus → YES if top hit does **not** mention dune.
+- `#9` every `Would rewatch: yes`: top-1 can never exhaust the list; YES only means one yes-row landed.
+
+| # | probe | 100/20 | 1000/200 | 2000/100 | heading |
+|---|-------|--------|----------|----------|---------|
+| 1 | Coherence notes | no | YES | YES | YES |
+| 2 | Hunt rating | no | no | no | YES |
+| 3 | I rewatch list | no | no | no | no |
+| 4 | Vinterberg | YES | no | YES | YES |
+| 5 | Taste+sci-fi | no | no | no | no |
+| 6 | Anxious night | no | no | no | no |
+| 7 | Watchlist pick | no | no | no | no |
+| 8 | Dune (absent) | YES | YES | YES | YES |
+| 9 | Every rewatch:yes (partial) | YES | YES | YES | YES |
+| 10 | Tired tip | no | no | no | YES |
+
+**Needle-pass / 10:** 100/20 = 3 · 1000/200 = 3 · 2000/100 = 4 · **heading = 6**
+
+**What “needle” means here:** A short string that must appear in the top-1 chunk for that probe to count as YES (e.g. Hunt → `"the hunt"` + `"9/10"`). It is a cheap automatic check that the *right evidence* was retrieved — not that a chat model answered. Failures print which needles were missing.
+
+**Cost / hardware note:** Unlike OpenAI `text-embedding-3-small` (API, pay-per-call), `all-MiniLM-L6-v2` runs **locally** via `sentence-transformers`. On this machine the sweep hammered the **CPU** (full corpus re-encoded per setup × per query; first run also downloads weights). Fine for a one-off instructor demo; not a free lunch — you trade API $ for local compute / time / heat.
+
+**Takeaway:** With a short-context HF embedder, oversized character windows are a bad fit — the model never sees the full chunk (Hunt fails on 1000/2000; Tired tip only survives on heading). Tiny 100-char windows score high on scraps that miss needles. Heading wins this retrieval-only pass but still fails soft multi-hop probes (#3/#5/#6/#7) at **k=1** — those needed the OpenAI chat + `k=3` path in the main eval. Matches the instructor’s “bad if chunks exceed that window” point.
