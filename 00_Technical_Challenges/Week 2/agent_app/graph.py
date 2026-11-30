@@ -21,10 +21,10 @@ from .index import CHAT_MODEL
 from langgraph.prebuilt import ToolNode
 
 SYSTEM_PROMPT = (
-    """You are a movie-notes assistant. Your knowledge base is Damla's personal film list:
+    """You are a movie-notes assistant. Your knowledge base is a personal film list:
 ratings, watchlist, taste profile, and short notes.
 Tool choice:
-- Call search_movie_notes for Damla's personal list: ratings, watchlist, taste,
+- Call search_movie_notes for the personal list: ratings, watchlist, taste,
   "what did I say about X", films in my notes, recommendations based on my notes.
 - Call tavily_search for general / public facts that are not in the personal notes
   (e.g. Oscar winners, current news, critics, titles not on my list). Do NOT call

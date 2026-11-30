@@ -75,7 +75,7 @@ def make_search_tool(retriever: BaseRetriever) -> BaseTool:
     """
     @tool
     def search_movie_notes(query: str) -> str:
-        """Search Damla's movie notes for ratings, watchlist status, taste, and film entries.
+        """Search the personal movie notes for ratings, watchlist status, taste, and film entries.
 
         Always call this tool when the user asks about a film, a rating, a director, the
         watchlist, or what to watch based on these notes.
