@@ -74,3 +74,30 @@ A friend asked three questions in their own words; I ran the CLI with heading sp
 4. **Vinterberg worked better** — Explicit director + watchlist hook. Casual social/mood prompts do not have that.
 
 So the real-user pass is useful: heading splits help structured lookups, but casual prompts still expose retrieval and prompt gaps — not a clean 3/3 “user loved it” story.
+
+---
+
+## Feedback
+
+Instructor note: heading chunks were ~175 chars (“non-specific”); try size 50–2000 + overlaps on the same questions for a feel. Also optional: a small Hugging Face embedding model trained on a short context window (bad if chunks exceed that window).
+
+### Chunk size sweep
+
+Corpus: `data/my_movies.txt`. Same 10 questions as the main eval table. #9 = exhaustive `Would rewatch: yes`.
+
+| # | Question | 100/20 | 1000/200 | 2000/100 | Heading | What changed across sizes |
+|---|----------|--------|----------|----------|---------|---------------------------|
+| 1 | What did I say about Coherence? | ❌ | ✅ | ✅ | ✅ | Tiny windows hit After Yang / tag fragments, not the Coherence entry. Larger windows and heading keep the real notes. |
+| 2 | What is my rating for The Hunt? | ❌ | ✅ | ✅ | ✅ | 100/20 cuts title from `My rating:`; model says unknown. Heading = Hunt-only chunk. |
+| 3 | Which films do I rewatch? | ❌ | ❌ | ❌ | ✅ | Character sizes rank `Would rewatch: yes` rows or half the taste line. Only heading retrieves the full `I rewatch:` list. |
+| 4 | Compare the Vinterberg films in my list. | ❌ | ❌ | ❌ | ✅ | Tiny: nameless “chunk N” films. 1000/200: mislabel/cuts. 2000: cluster+Hunt ok, Submarino thin. Heading: clean entries. |
+| 5 | Using my taste profile and my 9/10 sci-fi picks, recommend a rewatch. | ❌ | ❌ | ✅ | ✅ | 100/20: untitled picks. Mid sizes miss taste+sci-fi together. 2000/heading: grounded rewatch. |
+| 6 | Based on my ratings, recommend one film from my watched list for an anxious night. | ❌ | ✅ | ✅ | ✅ | 100/20 likely Shiva Baby but name stripped from the chunk. |
+| 7 | Based on my taste, pick one watchlist title and explain why. | ❌ | ✅ | ✅ | ✅ | 100/20 picked watched Uncut Gems as if watchlist. |
+| 8 | What did I rate Dune: Part Two? | ❌ | ✅ | ✅ | ✅ | 100/20 invents 8/10 from unrelated scraps. Others correctly decline. |
+| 9 | List every film where Would rewatch is yes. | ❌ | ❌ | ❌ | ❌ | **retrieval — `k=3`** every time. Bigger windows stuff more yes-rows into 3 hits; still not “every.” |
+| 10 | When I’m tired, what should I avoid and what should I pick instead? | ✅ | ❌ | ❌ | ✅ | 100/20 and heading hit the taste tip (Palm Springs / Last Holiday). Mid/large character windows miss it. |
+
+**Scores: 100/20 ≈ 1–2/10 · 1000/200 = 5/10 · 2000/100 ≈ 7/10 · Heading = 9/10**
+
+**Takeaway:** Growing the character window recovers some lookups but does not create film boundaries — Sources stay mixed and #3/#10 stay fragile. ~100-char windows break field-level facts (rating next to title). Heading splits win on this corpus; #9 needs higher `k` or aggregation, not a different chunk size. Short heading chunks can look “non-specific,” but on these questions structural boundaries beat larger nonspecific windows.

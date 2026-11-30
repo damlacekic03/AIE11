@@ -153,3 +153,5 @@ workspace
 # Generated student data (Session 02 advanced module)
 student_responses.txt
 *.txt.bak
+# On-disk Qdrant indexes (locks + vectors; rebuild with uv run)
+qdrant_storage/

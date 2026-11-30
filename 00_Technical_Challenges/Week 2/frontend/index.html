@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wellness search</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c1917;
+      --muted: #57534e;
+      --line: #d6d3d1;
+      --paper: #faf7f2;
+      --card: #fff;
+      --accent: #1d4e4a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, sans-serif;
+      color: var(--ink);
+      background: var(--paper);
+      line-height: 1.5;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 2rem 1rem 3rem; }
+    h1 { font-size: 1.6rem; margin: 0 0 .25rem; }
+    .lede { color: var(--muted); margin: 0 0 1.25rem; }
+    .lede a { color: var(--accent); }
+    form { display: grid; gap: .6rem; }
+    textarea, input[type="number"] {
+      font: inherit;
+      color: inherit;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .6rem .7rem;
+    }
+    textarea { width: 100%; resize: vertical; }
+    .row { display: flex; gap: .6rem; align-items: center; }
+    label { font-size: .85rem; color: var(--muted); }
+    input[type="number"] { width: 4.5rem; }
+    button {
+      font: inherit;
+      background: var(--accent);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: .55rem 1rem;
+      cursor: pointer;
+    }
+    button:disabled { opacity: .6; cursor: wait; }
+    .error {
+      margin-top: 1rem;
+      padding: .7rem .8rem;
+      border-radius: 8px;
+      background: #fde8e8;
+      color: #7f1d1d;
+    }
+    .answer {
+      margin-top: 1.25rem;
+      padding: 1rem;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      white-space: pre-wrap;
+    }
+    .tag {
+      display: inline-block;
+      margin-top: .8rem;
+      font-size: .75rem;
+      padding: .15rem .45rem;
+      border-radius: 999px;
+      background: #e7e5e4;
+    }
+    h2 { font-size: 1rem; margin: 1.25rem 0 .5rem; }
+    .source {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: .75rem .85rem;
+      margin: .5rem 0;
+    }
+    .meta { display: flex; justify-content: space-between; gap: 1rem; font-size: .8rem; color: var(--muted); }
+    .score { font-variant-numeric: tabular-nums; color: var(--accent); font-weight: 600; }
+    .preview { margin: .35rem 0 0; }
+    .trace { margin: .4rem 0; font-size: .85rem; }
+    .trace summary { cursor: pointer; color: var(--muted); }
+    .trace pre {
+      white-space: pre-wrap;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: .6rem;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Movie notes</h1>
+    <p class="lede">Ask the film list. The closest chunks come back with their scores. API docs: <a href="/docs">/docs</a>.</p>
+
+    <form id="ask">
+      <textarea id="q" rows="3" placeholder="Ask about a film, a rating, or the watchlist…">What did I say about Coherence?</textarea>
+      <div class="row">
+        <label for="k">Chunks</label>
+        <input id="k" type="number" min="1" max="10" value="3" />
+        <button id="go" type="submit">Ask</button>
+      </div>
+    </form>
+
+    <div id="out"></div>
+  </main>
+
+  <script>
+    const out = document.getElementById("out");
+    const button = document.getElementById("go");
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, (ch) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      }[ch]));
+    }
+
+    document.getElementById("ask").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = document.getElementById("q").value.trim();
+      const k = Number(document.getElementById("k").value);
+      if (!question) return;
+      button.disabled = true;
+      out.innerHTML = "<p class='lede'>Thinking…</p>";
+      try {
+        const res = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, k }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          out.innerHTML = `<p class="error">${res.status}: ${esc(data.detail || "request failed")}</p>`;
+          return;
+        }
+        const sources = (data.sources || [])
+          .slice()
+          .sort((a, b) => b.score - a.score)
+          .map((source) => `
+            <article class="source">
+              <div class="meta">
+                <span>chunk ${esc(source.chunk_id)}</span>
+                <span class="score">${Number(source.score).toFixed(3)}</span>
+              </div>
+              <p class="preview">${esc(source.preview)}</p>
+            </article>`)
+          .join("");
+        const trace = (data.trace || [])
+          .map((step) => `
+            <details class="trace">
+              <summary>${esc(step.node)}</summary>
+              <pre>${esc(step.detail)}</pre>
+            </details>`)
+          .join("");
+        out.innerHTML =
+          `<div class="answer">${esc(data.answer)}</div>` +
+          `<p><span class="tag">retrieval: ${data.used_retrieval ? "used" : "not used"}</span></p>` +
+          `<h2>Sources (${(data.sources || []).length})</h2>` +
+          (sources || "<p class='lede'>No chunks parsed from the tool output.</p>") +
+          `<h2>Trace</h2>` +
+          (trace || "<p class='lede'>No steps recorded.</p>");
+      } catch (error) {
+        out.innerHTML = `<p class="error">Network error: ${esc(error)}</p>`;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

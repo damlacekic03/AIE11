@@ -33,7 +33,7 @@ def load_corpus(path: Path) -> str:
          raise ValueError(f"Corpus file is empty: {path}")
     return text    
 
-def split_corpus(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) -> list[str]:
+def split_corpus(text: str, chunk_size: int = 100, chunk_overlap: int = 20) -> list[str]:
     """Split one long string into a list of overlapping chunks.
 
     Args:
@@ -53,7 +53,7 @@ def split_corpus(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) ->
     Hint: a range() that steps by (chunk_size - chunk_overlap), slicing as it
     goes. Why does the step subtract the overlap rather than add it?
     """
-    """if not text or not text.strip():
+    if not text or not text.strip():
          return []
     chunks = []
     start = 0
@@ -68,9 +68,9 @@ def split_corpus(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) ->
 
         start += chunk_size - chunk_overlap
 
-    return chunks"""
+    return chunks
 
-    if not text or not text.strip():
+    """if not text or not text.strip():
         return []
 
     chunks = []
@@ -93,4 +93,4 @@ def split_corpus(text: str, chunk_size: int = 1000, chunk_overlap: int = 200) ->
         if chunk_text:
             chunks.append(chunk_text)
 
-    return chunks
+    return chunks"""
