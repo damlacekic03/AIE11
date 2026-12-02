@@ -77,9 +77,8 @@ def make_search_tool(retriever: BaseRetriever) -> BaseTool:
     def search_movie_notes(query: str) -> str:
         """Search the personal movie notes for ratings, watchlist status, taste, and film entries.
 
-        Use only for the user's own list: what they rated, wrote, watchlisted, or their taste.
-        Do NOT use for general movie trivia, Oscar winners, current news, or facts outside
-        these notes — use tavily_search for those instead.
+        Always call this tool when the user asks about a film, a rating, a director, the
+        watchlist, or what to watch based on these notes.
         """
         k = retriever.search_kwargs.get("k", 3)
         pairs = retriever.vectorstore.similarity_search_with_score(query, k=k)

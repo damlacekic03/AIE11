@@ -11,6 +11,7 @@ Task 4). Two differences here:
 """
 
 from pathlib import Path
+<<<<<<< HEAD
 from langchain_community.document_loaders import TextLoader
 from langchain_core.retrievers import BaseRetriever
 from langchain_core.documents import Document
@@ -19,6 +20,10 @@ from langchain_qdrant import QdrantVectorStore
 from langchain_text_splitters import MarkdownHeaderTextSplitter
 from qdrant_client import QdrantClient
 from qdrant_client.http.models import Distance, VectorParams
+=======
+
+from langchain_core.retrievers import BaseRetriever
+>>>>>>> 3777c77a702492ae306980d0609a8eaf693aa875
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 QDRANT_PATH = Path(__file__).resolve().parent.parent / "qdrant_storage"  # on-disk, gitignored
@@ -41,8 +46,12 @@ def build_retriever(corpus_path: Path, k: int = 3) -> BaseRetriever:
 
     The moves, all from Session 4 Task 4 (now on disk):
       1. `TextLoader(corpus_path).load()` -> Documents.
+<<<<<<< HEAD
       2. `MarkdownHeaderTextSplitter` on `##` / `###` -> one chunk per film or section.
          `strip_headers=False` keeps the title line inside the chunk text.
+=======
+      2. `RecursiveCharacterTextSplitter(chunk_size=500, chunk_overlap=100)` -> chunks.
+>>>>>>> 3777c77a702492ae306980d0609a8eaf693aa875
       3. `OpenAIEmbeddings(model=EMBEDDING_MODEL)`, and an on-disk client:
              client = QdrantClient(path=str(QDRANT_PATH))
          Create the collection only if it's missing (`client.collection_exists(name)`), build a
@@ -62,6 +71,7 @@ def build_retriever(corpus_path: Path, k: int = 3) -> BaseRetriever:
     Hosted/shared instead? Run a Qdrant server and swap the client for
     `QdrantClient(url="http://localhost:6333")` — that's the multi-process production path.
     """
+<<<<<<< HEAD
     documents = TextLoader(str(corpus_path), encoding="utf-8").load()
     splitter = MarkdownHeaderTextSplitter(
         headers_to_split_on=[("##", "section"), ("###", "film")],
@@ -95,3 +105,6 @@ def build_retriever(corpus_path: Path, k: int = 3) -> BaseRetriever:
     if client.count(collection_name).count == 0:
         vector_store.add_documents(chunks)
     return vector_store.as_retriever(search_kwargs={"k": k})
+=======
+    raise NotImplementedError("Write build_retriever() in agent_app/index.py")
+>>>>>>> 3777c77a702492ae306980d0609a8eaf693aa875
