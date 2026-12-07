@@ -29,8 +29,17 @@ from .knowledge import make_guide_tool
 from .memory import build_store, make_memory_tools
 from .models import coordinator_model, make_backend, worker_model
 from .subagents import build_specialists
-
-SKILLS_DIR = str((Path(__file__).parent.parent / "skills").absolute())
+from langchain.agents.middleware import (
+    ClearToolUsesEdit,
+    ContextEditingMiddleware,
+    TodoListMiddleware,
+)
+from deepagents.backends import FilesystemBackend
+from deepagents.middleware import SkillsMiddleware
+from deepagents.middleware.summarization import SummarizationMiddleware
+import os
+from deepagents import create_deep_agent
+from langchain_tavily import TavilySearch
 
 SYSTEM_PROMPT = """You are the Pocket Wellness Coach - a deep agent running a \
 30-Day Wellness Challenge for the user.
@@ -71,7 +80,25 @@ def build_middleware(worker) -> list:
         loop. Copy the stack from Deep Agents Task 6 and pick your own
         ``trigger`` / ``keep`` numbers - then justify them in DECISIONS.md.
     """
-    raise NotImplementedError("agent.py: implement build_middleware (Pillars ①②)")
+    backend = make_backend()
+
+    return [
+        TodoListMiddleware(),
+        SummarizationMiddleware(
+            model=worker,
+            backend=backend,
+            trigger=("tokens", 4000),
+            keep=("messages", 10),
+        ),
+        ContextEditingMiddleware(
+            edits=[
+                ClearToolUsesEdit(
+                    trigger=(2500),
+                    keep=(6),
+                )
+            ]
+        ),
+    ]
 
 
 def build_wellness_agent(user_id: str = "sam"):
@@ -86,8 +113,10 @@ def build_wellness_agent(user_id: str = "sam"):
                             search, and the two memory tools
                             (``make_memory_tools(build_store(), user_id)``) - Pillar ④
         - ``subagents``   = ``build_specialists(worker_model(), tools=...)`` - Pillar ③
-        - ``skills``      = ``[SKILLS_DIR]``
-        - ``middleware``  = ``build_middleware(worker_model())`` - Pillars ①②
+        - ``skills``      = a ``SkillsMiddleware`` rooted at the Week 3 folder,
+                            source ``/skills/`` (outside the workspace sandbox)
+        - ``middleware``  = ``build_middleware(worker_model())`` plus that
+                            skills middleware - Pillars ①②
         - ``system_prompt`` = ``SYSTEM_PROMPT``
 
     Args:
@@ -102,4 +131,27 @@ def build_wellness_agent(user_id: str = "sam"):
         only through the two memory tools that close over it, so build the store
         once here and pass its tools in ``tools=``.
     """
-    raise NotImplementedError("agent.py: implement build_wellness_agent (capstone)")
+    store = build_store()
+    memory_tools = make_memory_tools(store, user_id)
+    guide_tool = make_guide_tool()
+    backend = make_backend()
+
+    tools = [guide_tool, *memory_tools]
+    if os.getenv("TAVILY_API_KEY"):
+        tools.append(TavilySearch(max_results=3))
+
+    worker = worker_model()
+    skills_backend = FilesystemBackend(
+        root_dir=str(Path(__file__).parent.parent),
+        virtual_mode=True,
+    )
+    skills_mw = SkillsMiddleware(backend=skills_backend, sources=["/skills/"])
+
+    return create_deep_agent(
+        model=coordinator_model(),
+        backend=backend,
+        tools=tools,
+        subagents=build_specialists(worker, tools=tools),
+        middleware=[*build_middleware(worker), skills_mw],
+        system_prompt=SYSTEM_PROMPT,
+    )

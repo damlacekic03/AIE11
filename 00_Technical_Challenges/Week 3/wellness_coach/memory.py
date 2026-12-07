@@ -18,7 +18,10 @@ then write your own - pasting them in is not the assignment.
 
 from __future__ import annotations
 
+from langchain_openai import OpenAIEmbeddings
 from langgraph.store.memory import InMemoryStore
+from langchain_core.tools import tool
+import uuid
 
 EMBED_MODEL = "text-embedding-3-small"
 EMBED_DIMS = 1536
@@ -42,8 +45,13 @@ def build_store() -> InMemoryStore:
         the core challenge (one run, many conversations); making it survive a
         restart - SqliteStore / PostgresStore - is the headline Step 4 swap.
     """
-    raise NotImplementedError("memory.py: implement build_store (Pillar ④)")
-
+    embeddings = OpenAIEmbeddings(model=EMBED_MODEL)
+    return InMemoryStore(
+        index={
+            "embed": embeddings,
+            "dims": EMBED_DIMS,
+        }
+    )
 
 def make_memory_tools(store: InMemoryStore, user_id: str) -> list:
     """Build the two tools that let the coach write and read the store.
@@ -72,4 +80,22 @@ def make_memory_tools(store: InMemoryStore, user_id: str) -> list:
         each hit's ``.value["text"]`` is what you stored. This is Deep Agents
         Task 8's ``remember_fact`` / ``recall_facts``, scoped to ``user_id``.
     """
-    raise NotImplementedError("memory.py: implement make_memory_tools (Pillar ④)")
+    namespace = (user_id, "preferences")
+
+    @tool
+    def remember_preference(preference: str) -> str:
+        """Save a durable user preference, goal, constraint, injury, or allergy."""
+        key = str(uuid.uuid4())
+        store.put(namespace, key, {"text": preference})
+        return f"Remembered preference: {preference}"
+
+    @tool
+    def recall_preferences(query: str) -> str:
+        """Recall saved user preferences relevant to a query."""
+        hits = store.search(namespace, query=query, limit=5)
+        items = [hit.value["text"] for hit in hits if hit.value and "text" in hit.value]
+        if not items:
+            return "No saved preferences found yet."
+        return "\n".join(f"- {item}" for item in items)
+
+    return [remember_preference, recall_preferences]

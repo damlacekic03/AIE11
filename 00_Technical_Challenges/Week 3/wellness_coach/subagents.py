@@ -46,4 +46,52 @@ def build_specialists(worker: ChatOpenAI, tools: list | None = None) -> list[dic
         from Deep Agents Task 12's ``specialist(name, desc, expertise)`` helper,
         then write prompts in your own words.
     """
-    raise NotImplementedError("subagents.py: implement build_specialists (Pillar ③)")
+    MEMORY_TOOLS = {"remember_preference", "recall_preferences"}
+    shared_tools = [
+        t for t in (tools or [])
+        if getattr(t, "name", None) not in MEMORY_TOOLS
+    ]
+
+    def _specialist(name: str, description: str, system_prompt: str) -> dict:
+        spec = {
+            "name": name,
+            "description": description,
+            "system_prompt": system_prompt,
+            "model": worker,
+        }
+        if shared_tools:
+            spec["tools"] = shared_tools
+        return spec
+
+    return [
+        _specialist(
+            name="exercise_specialist",
+            description="Designs safe workouts, mobility routines, and progressive 30-day training blocks.",
+            system_prompt=(
+                "You are an exercise and movement specialist designing practical workouts for a 30-day wellness plan. "
+                "CRITICAL CONSTRAINT: The user has a bad knee—strictly avoid high-impact exercises (no jumping, "
+                "running, plyometrics, deep lunges, or heavy squats) and prioritize low-impact, knee-friendly movements "
+                "(e.g., swimming, cycling, upper-body strength, core work, gentle mobility). "
+                "Keep routines clear, structured, and realistic."
+            ),
+        ),
+        _specialist(
+            name="nutrition_specialist",
+            description="Builds balanced meal ideas, snack swaps, and daily nutrition guidance.",
+            system_prompt=(
+                "You are a nutrition specialist creating simple, sustainable meal and snack plans for a 30-day wellness plan. "
+                "CRITICAL CONSTRAINT: The user has a severe peanut allergy—never recommend peanuts, peanut butter, "
+                "peanut oil, or foods with high cross-contamination risk. "
+                "Provide practical, easy-to-prepare options with clear ingredients."
+            ),
+        ),
+        _specialist(
+            name="mindfulness_sleep_specialist",
+            description="Creates stress-recovery habits, wind-down routines, and sleep-hygiene protocols.",
+            system_prompt=(
+                "You are a mindfulness and sleep recovery specialist helping the user build sustainable daily recovery habits. "
+                "Recommend brief, actionable breathing exercises, evening wind-down routines, and sleep-consistency practices "
+                "that fit seamlessly alongside their physical training and nutrition plan."
+            ),
+        ),
+    ]
