@@ -14,7 +14,7 @@ four pillars together into the Pocket Wellness Coach:
 
 Two functions:
 
-    build_middleware(worker)              -> Pillars ① and ②
+    build_middleware(worker, store, user_id) -> Pillars ① and ②, plus preference injection
     build_wellness_agent(user_id=...)     -> the whole coach
 
 Reference: Deep Agents notebook, Task 2 (TodoListMiddleware), Task 6
@@ -33,7 +33,9 @@ from langchain.agents.middleware import (
     ClearToolUsesEdit,
     ContextEditingMiddleware,
     TodoListMiddleware,
+    before_model,
 )
+from langchain_core.messages import RemoveMessage, SystemMessage
 from deepagents.backends import FilesystemBackend
 from deepagents.middleware import SkillsMiddleware
 from deepagents.middleware.summarization import SummarizationMiddleware
@@ -56,14 +58,18 @@ WORKFLOW for any non-trivial request:
    injury, allergy, or preference.
 7. Finish with a short summary and the list of files you wrote.
 
-The user is Sam, who has a bad knee (no high-impact work) and a peanut allergy."""
+The user is Damla, who trains only at home with no equipment (no gym, no machines, no weights, about 20 minutes) and has lactose intolerance (no milk, cheese, yogurt, or whey)."""
+
+_PREFERENCE_MESSAGE_ID = "saved-preferences"
 
 
-def build_middleware(worker) -> list:
+def build_middleware(worker, store, user_id: str) -> list:
     """Return the middleware stack - Pillars ① (planning) and ② (context).
 
     Args:
         worker: the cheap model, used to run summarization so recaps are cheap.
+        store: the same store the memory tools write to.
+        user_id: whose preferences ``inject_preferences`` reads.
 
     Returns:
         A list containing, at minimum:
@@ -82,6 +88,37 @@ def build_middleware(worker) -> list:
     """
     backend = make_backend()
 
+    @before_model
+    def inject_preferences(state, runtime):
+        """Read the store before every model call and show those preferences.
+
+        ``recall_preferences`` stays a tool. This still runs when the model
+        forgets to call it. The message id is fixed so each turn replaces the
+        previous copy instead of stacking a new one.
+        """
+        hits = store.search((user_id, "preferences"), limit=20)
+        lines = [
+            hit.value["text"]
+            for hit in hits
+            if hit.value and "text" in hit.value
+        ]
+        already_there = any(
+            getattr(message, "id", None) == _PREFERENCE_MESSAGE_ID
+            for message in state.get("messages", [])
+        )
+        if not lines:
+            if already_there:
+                return {"messages": [RemoveMessage(id=_PREFERENCE_MESSAGE_ID)]}
+            return None
+        body = "Saved preferences (always in effect):\n" + "\n".join(
+            f"- {line}" for line in lines
+        )
+        return {
+            "messages": [
+                SystemMessage(content=body, id=_PREFERENCE_MESSAGE_ID),
+            ]
+        }
+
     return [
         TodoListMiddleware(),
         SummarizationMiddleware(
@@ -98,6 +135,7 @@ def build_middleware(worker) -> list:
                 )
             ]
         ),
+        inject_preferences,
     ]
 
 
@@ -115,8 +153,8 @@ def build_wellness_agent(user_id: str = "sam"):
         - ``subagents``   = ``build_specialists(worker_model(), tools=...)`` - Pillar ③
         - ``skills``      = a ``SkillsMiddleware`` rooted at the Week 3 folder,
                             source ``/skills/`` (outside the workspace sandbox)
-        - ``middleware``  = ``build_middleware(worker_model())`` plus that
-                            skills middleware - Pillars ①②
+        - ``middleware``  = ``build_middleware(worker_model(), store, user_id)``
+                            plus the skills middleware - Pillars ①②
         - ``system_prompt`` = ``SYSTEM_PROMPT``
 
     Args:
@@ -152,6 +190,9 @@ def build_wellness_agent(user_id: str = "sam"):
         backend=backend,
         tools=tools,
         subagents=build_specialists(worker, tools=tools),
-        middleware=[*build_middleware(worker), skills_mw],
+        middleware=[
+            *build_middleware(worker, store, user_id),
+            skills_mw,
+        ],
         system_prompt=SYSTEM_PROMPT,
     )

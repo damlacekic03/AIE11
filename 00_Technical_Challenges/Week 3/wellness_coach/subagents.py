@@ -68,20 +68,20 @@ def build_specialists(worker: ChatOpenAI, tools: list | None = None) -> list[dic
             name="exercise_specialist",
             description="Designs safe workouts, mobility routines, and progressive 30-day training blocks.",
             system_prompt=(
-                "You are an exercise and movement specialist designing practical workouts for a 30-day wellness plan. "
-                "CRITICAL CONSTRAINT: The user has a bad knee—strictly avoid high-impact exercises (no jumping, "
-                "running, plyometrics, deep lunges, or heavy squats) and prioritize low-impact, knee-friendly movements "
-                "(e.g., swimming, cycling, upper-body strength, core work, gentle mobility). "
-                "Keep routines clear, structured, and realistic."
-            ),
+            "You are an exercise and movement specialist designing practical workouts for a 30-day wellness plan. "
+            "CRITICAL CONSTRAINT: The user trains only at home, owns no equipment, and has about 20 minutes. "
+            "Never program gym machines, barbells, dumbbells, cables, or long sessions. "
+            "Use bodyweight work that fits that limit. "
+            "Keep routines clear, structured, and realistic."
+        ),
         ),
         _specialist(
             name="nutrition_specialist",
             description="Builds balanced meal ideas, snack swaps, and daily nutrition guidance.",
             system_prompt=(
                 "You are a nutrition specialist creating simple, sustainable meal and snack plans for a 30-day wellness plan. "
-                "CRITICAL CONSTRAINT: The user has a severe peanut allergy—never recommend peanuts, peanut butter, "
-                "peanut oil, or foods with high cross-contamination risk. "
+                "CRITICAL CONSTRAINT: The user is lactose intolerant. Never recommend milk, cheese, yogurt, whey, cream,"
+                " or meals built on them. Use lactose-free or dairy-free options and name them."
                 "Provide practical, easy-to-prepare options with clear ingredients."
             ),
         ),
