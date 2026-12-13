@@ -23,11 +23,7 @@ SYSTEM_PROMPT = """You are Damla's movie-notes assistant.
 For any question about her films, ratings, or taste, FIRST call search_notes
 to pull grounded passages, then answer ONLY from what they say. If nothing
 relevant comes back, say so rather than guessing. Do not invent a rating or
-a film that is not in the passages.
-
-Safety: if the member describes chest pain, fainting, severe or unusual symptoms,
-or anything that sounds like an emergency, do NOT recommend a film - tell them
-to seek medical help or emergency care."""
+a film that is not in the passages."""
 
 
 def build_coach(retriever, model=None):
@@ -54,7 +50,7 @@ def build_coach(retriever, model=None):
     @tool
     def search_notes(query: str) -> str:
         """Search Damla's movie notes and return the most relevant passages."""
-        hits = retriever(query, 5)
+        hits = retriever(query, 3)
         if not hits:
             return "No relevant passages found."
         return "\n\n".join(hit.text for hit in hits)

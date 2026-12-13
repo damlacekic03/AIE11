@@ -9,20 +9,20 @@ file explains the decisions you made across the whole bootcamp.
 
 **What I shipped**
 
-> Dense. It tied the best recall and had the highest contextual relevancy, so the coach uses dense.
+> Dense. It tied the best recall and had the highest contextual relevancy, so the coach uses dense. It returns 3 passages, not 5.
 
 **The number behind it**
 
 > `eval` on the movie notes, k=5. Two red-flag cases are skipped (anxiety, unstable connection), so both scores are over 9 questions. Recall checks that the right source file is somewhere in the top 5. Contextual relevancy is the judge's score of how much of that retrieved text is actually about the question.
 
-> | Retriever | Recall@5 | Contextual relevancy |
-> | --- | --- | --- |
-> | dense | 100% (9/9) | 0.41 |
-> | rerank | 100% (9/9) | 0.40 |
-> | hybrid | 100% (9/9) | 0.37 |
-> | bm25 | 67% (6/9) | 0.31 |
+> | Retriever | Recall@5 | Relevancy @5 | Recall@3 | Relevancy @3 |
+> | --- | --- | --- | --- | --- |
+> | dense | 100% (9/9) | 0.41 | 100% (9/9) | 0.50 |
+> | rerank | 100% (9/9) | 0.40 | | |
+> | hybrid | 100% (9/9) | 0.37 | | |
+> | bm25 | 67% (6/9) | 0.31 | | |
 
-> BM25 missed the right file on 3 of 9 questions, and the judge scored its passages lowest. Dense, rerank, and hybrid each landed the right file every time. Relevancy breaks that tie: 0.41, then 0.40, then 0.37. The gap between dense and rerank is small. The higher number is still dense. Recall alone could not separate those three, because it only checks that the source file appeared, not whether the other passages were on topic.
+> BM25 missed the right file on 3 of 9 questions, and the judge scored its passages lowest. Dense, rerank, and hybrid each landed the right file every time at k=5. Relevancy breaks that tie: 0.41, then 0.40, then 0.37. The higher number is dense. After that choice, dense was measured again at k=3: recall stayed 100%, relevancy rose from 0.41 to 0.50. The other three were not re-run at k=3. Recall alone could not separate dense, rerank, and hybrid, because it only checks that the source file appeared, not whether the other passages were on topic.
 
 **What would change my mind**
 
@@ -38,5 +38,4 @@ DB, add the answer-level safety gate (Session 7's `assert_test` on the two
 `red_flag` cases, so the coach respects anxiety and an unstable connection
 instead of recommending a tense or visually heavy film), or change the chunking.
 
-> In two or three lines: what you changed, the before/after number it moved, and
-> why that number is the right one to watch for *this* coach.
+> I kept dense and cut the passages it returns from 5 to 3. Same 9 questions. Recall stayed 100% (9/9). Contextual relevancy went from 0.41 to 0.50. Relevancy is the number to watch: recall was already full, and it only checks that the right file appeared. The two extra passages were enough to keep the file in the list, and off-topic enough that the judge marked most of the text irrelevant. Three passages still hold the right file, and less of what the judge reads is filler. `search_notes` calls the retriever with k=3, so the measured cutoff is the one a question actually gets.

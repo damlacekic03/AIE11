@@ -48,7 +48,7 @@ def _build_retrievers(names: list[str]) -> dict:
     if {"hybrid", "rerank"} & set(names):
         built["hybrid"] = build_hybrid_retriever(dense, built["bm25"])
     if "rerank" in names:
-        built["rerank"] = build_rerank_retriever(built["hybrid"], load_reranker())
+        built["rerank"] = build_rerank_retriever(built["dense"], load_reranker())
     return built
 
 
