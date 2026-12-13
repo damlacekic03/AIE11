@@ -26,7 +26,7 @@ file explains the decisions you made across the whole bootcamp.
 
 **What would change my mind**
 
-> I would switch to rerank if its contextual relevancy rose above 0.41, for example after a smaller candidate pool on Nightcrawler versus a gentle friends film. I would switch to BM25 if the questions were mostly exact tokens (LCV, The Hunt) and its recall passed dense. I am not rejecting rerank for latency. The score is what lost.
+> I would switch to rerank if its contextual relevancy rose above dense. A smaller candidate pool did not do that. I would switch to BM25 if the questions were mostly exact tokens (LCV, The Hunt) and its recall passed dense. I am not rejecting rerank for latency. The score is what lost.
 
 ---
 
@@ -39,3 +39,10 @@ DB, add the answer-level safety gate (Session 7's `assert_test` on the two
 instead of recommending a tense or visually heavy film), or change the chunking.
 
 > I kept dense and cut the passages it returns from 5 to 3. Same 9 questions. Recall stayed 100% (9/9). Contextual relevancy went from 0.41 to 0.50. Relevancy is the number to watch: recall was already full, and it only checks that the right file appeared. The two extra passages were enough to keep the file in the list, and off-topic enough that the judge marked most of the text irrelevant. Three passages still hold the right file, and less of what the judge reads is filler. `search_notes` calls the retriever with k=3, so the measured cutoff is the one a question actually gets.
+
+> Tuning rerank's candidate pool did not help. Recall stayed 100% either way. Relevancy fell, so the pool stays at 20. That knob is not the improvement.
+
+> | Candidate pool | Recall@5 | Contextual relevancy |
+> | --- | --- | --- |
+> | 20 | 100% (9/9) | 0.40 |
+> | 10 | 100% (9/9) | 0.36 |
