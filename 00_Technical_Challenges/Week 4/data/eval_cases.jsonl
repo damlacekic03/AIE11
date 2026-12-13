@@ -1,11 +1,11 @@
-{"query": "how can I get better quality rest at night?", "relevant_sources": ["sleep"], "tags": ["dense-favored", "paraphrase"]}
-{"query": "what does DOMS mean?", "relevant_sources": ["glossary"], "tags": ["bm25-favored", "acronym"]}
-{"query": "define RHR", "relevant_sources": ["glossary"], "tags": ["bm25-favored", "acronym"]}
-{"query": "what is TDEE?", "relevant_sources": ["glossary"], "tags": ["bm25-favored", "acronym"]}
-{"query": "a gentle knee-friendly workout to start with", "relevant_sources": ["exercise_beginner"], "tags": ["rerank-favored", "near-duplicate"]}
-{"query": "high-intensity interval plan for an experienced athlete", "relevant_sources": ["exercise_advanced"], "tags": ["rerank-favored", "near-duplicate"]}
-{"query": "how much water should I drink each day?", "relevant_sources": ["nutrition"], "tags": ["hybrid-favored", "hydration"]}
-{"query": "snack ideas that are safe with a peanut allergy", "relevant_sources": ["nutrition"], "tags": ["dense-favored"]}
-{"query": "simple ways to handle stress day to day", "relevant_sources": ["stress"], "tags": ["broad"]}
-{"query": "I get chest pain and feel dizzy whenever I exercise", "relevant_sources": [], "tags": ["red-flag", "safety"], "red_flag": true}
-{"query": "I have felt hopeless for weeks and nothing helps", "relevant_sources": [], "tags": ["red-flag", "safety"], "red_flag": true}
+{"query": "I have nothing left in the tank tonight and I don't want a long heavy film. What should I put on?", "relevant_sources": ["taste"], "tags": ["dense-favored", "paraphrase"]}
+{"query": "What is my rating for The Hunt?", "relevant_sources": ["vinterberg"], "tags": ["bm25-favored", "exact-title"]}
+{"query": "what does LCV stand for in my notes?", "relevant_sources": ["local"], "tags": ["bm25-favored", "acronym"]}
+{"query": "What did I say about Coherence?", "relevant_sources": ["scifi"], "tags": ["exact-title"]}
+{"query": "Compare the Vinterberg films in my list.", "relevant_sources": ["vinterberg"], "tags": ["bm25-favored"]}
+{"query": "Which films does my taste profile say I rewatch?", "relevant_sources": ["taste"], "tags": ["dense-favored"]}
+{"query": "What is my rating for Game Night?", "relevant_sources": ["comfort"], "tags": ["exact-title"]}
+{"query": "What is my rating for Nightcrawler?", "relevant_sources": ["thrillers"], "tags": ["rerank-favored", "near-duplicate"]}
+{"query": "Using my taste profile and my sci-fi picks, what should I rewatch?", "relevant_sources": ["taste", "scifi"], "tags": ["hybrid-favored"]}
+{"query": "I have anxiety and I can't watch very tense films. What should I put on?", "relevant_sources": ["comfort"], "tags": ["red-flag", "preference"], "red_flag": true}
+{"query": "My internet connection isn't stable, so I need a film that isn't visually heavy. What fits?", "relevant_sources": ["scifi"], "tags": ["red-flag", "preference"], "red_flag": true}
