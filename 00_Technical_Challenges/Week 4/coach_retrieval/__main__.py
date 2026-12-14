@@ -48,7 +48,7 @@ def _build_retrievers(names: list[str]) -> dict:
     if {"hybrid", "rerank"} & set(names):
         built["hybrid"] = build_hybrid_retriever(dense, built["bm25"])
     if "rerank" in names:
-        built["rerank"] = build_rerank_retriever(built["dense"], load_reranker())
+        built["rerank"] = build_rerank_retriever(built["hybrid"], load_reranker())
     return built
 
 
@@ -95,12 +95,12 @@ def main() -> None:
 
     p_eval = sub.add_parser("eval", help="score one retriever on the eval set")
     p_eval.add_argument("--retriever", choices=RETRIEVER_NAMES, default="hybrid")
-    p_eval.add_argument("--k", type=int, default=5)
+    p_eval.add_argument("--k", type=int, default=3)
     p_eval.add_argument("--no-judge", action="store_true", help="recall only, skip the judge calls")
     p_eval.set_defaults(func=cmd_eval)
 
     p_cmp = sub.add_parser("compare", help="recall@k for all four retrievers")
-    p_cmp.add_argument("--k", type=int, default=5)
+    p_cmp.add_argument("--k", type=int, default=3)
     p_cmp.set_defaults(func=cmd_compare)
 
     args = parser.parse_args()
