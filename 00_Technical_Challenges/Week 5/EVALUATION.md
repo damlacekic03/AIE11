@@ -56,7 +56,6 @@ with a judge-based check once the taxonomy is final.
 | Measure | Value |
 |---|---|
 | Latency | mean **8.0 s**, P95 **14.9 s** |
-| Cost per request | **TODO** (model prices not entered yet; harness reports 0) |
 | Pass rate (an example passes a level when its *worst* metric is ≥ 0.5) | retrieval **83%**, behaviour **88%**, end-to-end **76%** |
 | Mean scores | contextual precision 0.90, recall **0.69**, relevancy 0.87; faithfulness 0.96, answer relevancy 0.89, expected behaviour **0.68** |
 | Custom eval (visited place repeated) | **n/a**: the seed set has no examples with visits yet |

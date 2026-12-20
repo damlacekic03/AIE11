@@ -163,3 +163,6 @@ qdrant_storage/
 # Eval harness output (Week 5)
 00_Technical_Challenges/Week 5/data/qdrant_eval_storage/
 00_Technical_Challenges/Week 5/eval_results/
+
+# The lockfile of the Week 5 app IS committed (Render builds with `uv sync --frozen`).
+!00_Technical_Challenges/Week 5/uv.lock

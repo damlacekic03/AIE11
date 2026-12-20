@@ -32,8 +32,4 @@ dependencies = [
     "psycopg[binary,pool]>=3.3.10",
 ]
 
-# Vercel serves this FastAPI app straight from the module path (no uvicorn process).
-[tool.vercel]
-entrypoint = "travel_app.main:app"
-
 # Add a dependency with:  uv add <package>

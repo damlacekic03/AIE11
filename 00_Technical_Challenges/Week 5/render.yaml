@@ -1,0 +1,27 @@
+# Render Blueprint for the Istanbul travel companion (Task 4: public deployment).
+# Secrets (sync: false) are typed into the Render dashboard, never stored in the repo.
+services:
+  - type: web
+    name: istanbul-travel-companion
+    runtime: python
+    plan: free
+    # If this file lives in a bigger repo, uncomment and point at the project folder:
+    # rootDir: 00_Technical_Challenges/Week 5
+    buildCommand: pip install uv && uv sync --frozen
+    startCommand: uv run uvicorn travel_app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: TAVILY_API_KEY
+        sync: false
+      - key: DATABASE_URL        # Supabase Session pooler URI (port 5432)
+        sync: false
+      - key: LANGSMITH_API_KEY
+        sync: false
+      - key: LANGSMITH_TRACING
+        value: "true"
+      - key: LANGSMITH_PROJECT
+        value: aie-certification-challenge
