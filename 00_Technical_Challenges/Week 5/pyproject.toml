@@ -1,0 +1,39 @@
+[project]
+name = "certification-challenge-app"
+version = "0.1.0"
+description = "Certification Challenge: an end-to-end agentic RAG application, evaluated and improved with evidence"
+readme = "README.md"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    # the agent + memory stack (Sessions 3-6)
+    "deepagents>=0.7.40",
+    "langchain>=1.5.0",
+    "langchain-openai>=1.7.4",
+    "langgraph>=1.2.21",
+    "openai>=3.50.0",
+    # live, public data via agentic search (Session 4) - needs TAVILY_API_KEY
+    "langchain-tavily>=0.2.0",
+    # own data: vector DB + retrieval (Sessions 2, 8)
+    "langchain-qdrant>=0.2.0",
+    "qdrant-client>=1.9",
+    "rank-bm25>=0.2.2",
+    "numpy>=1.26",
+    # tracing + evaluation (Sessions 6, 7) - needs LANGSMITH_API_KEY
+    "langsmith>=0.4",
+    "deepeval>=2.0",
+    # public endpoint: a web API the browser (laptop + phone) talks to
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-dotenv>=1.2.4",
+    "mwparserfromhell>=0.7.3",
+    "requests>=2.34.2",
+    "langchain-text-splitters>=1.2.0",
+    "langgraph-checkpoint-postgres>=3.3.0",
+    "psycopg[binary,pool]>=3.3.10",
+]
+
+# Vercel serves this FastAPI app straight from the module path (no uvicorn process).
+[tool.vercel]
+entrypoint = "travel_app.main:app"
+
+# Add a dependency with:  uv add <package>

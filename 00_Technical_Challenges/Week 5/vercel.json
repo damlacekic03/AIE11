@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "travel_app/main.py": {
+      "maxDuration": 60,
+      "includeFiles": "{data/*.md,qdrant_storage/**}"
+    }
+  }
+}

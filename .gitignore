@@ -155,3 +155,11 @@ student_responses.txt
 *.txt.bak
 # On-disk Qdrant indexes (locks + vectors; rebuild with uv run)
 qdrant_storage/
+
+# Personal profiles saved by the app (user data, never commit)
+00_Technical_Challenges/Week 5/data/profiles.json
+00_Technical_Challenges/Week 5/data/visits.json
+
+# Eval harness output (Week 5)
+00_Technical_Challenges/Week 5/data/qdrant_eval_storage/
+00_Technical_Challenges/Week 5/eval_results/

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Istanbul Travel Companion</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>Istanbul, your way</h1>
+    <nav class="nav">
+      <button id="open-places" class="link" hidden>My places</button>
+      <button id="edit-profile" class="link" hidden>Edit taste</button>
+      <button id="back-chat" class="link" hidden>Back to chat</button>
+    </nav>
+  </header>
+
+  <!-- Onboarding -->
+  <main id="onboarding" class="card" hidden>
+    <p class="lead">Tell me what you like, so I don't send you where everyone goes.</p>
+    <form id="profile-form">
+      <fieldset>
+        <legend>What do you love doing when you travel?</legend>
+        <div class="chips" data-name="interests">
+          <label><input type="checkbox" value="street food"><span>Street food</span></label>
+          <label><input type="checkbox" value="history"><span>History</span></label>
+          <label><input type="checkbox" value="markets"><span>Markets</span></label>
+          <label><input type="checkbox" value="walking neighbourhoods"><span>Wandering neighbourhoods</span></label>
+          <label><input type="checkbox" value="photography"><span>Photography</span></label>
+          <label><input type="checkbox" value="cafes"><span>Cafes</span></label>
+          <label><input type="checkbox" value="art and galleries"><span>Art &amp; galleries</span></label>
+          <label><input type="checkbox" value="waterfront and views"><span>Water &amp; views</span></label>
+          <label><input type="checkbox" value="live music"><span>Live music</span></label>
+          <label><input type="checkbox" value="nature and parks"><span>Nature &amp; parks</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Your pace</legend>
+        <div class="chips single" data-name="pace">
+          <label><input type="radio" name="pace" value="slow, 2-3 stops a day"><span>Slow</span></label>
+          <label><input type="radio" name="pace" value="balanced, 4-5 stops a day"><span>Balanced</span></label>
+          <label><input type="radio" name="pace" value="packed, as much as possible"><span>Packed</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Budget</legend>
+        <div class="chips single" data-name="budget">
+          <label><input type="radio" name="budget" value="budget"><span>Budget</span></label>
+          <label><input type="radio" name="budget" value="mid-range"><span>Mid-range</span></label>
+          <label><input type="radio" name="budget" value="treat myself"><span>Treat myself</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Crowds</legend>
+        <div class="chips single" data-name="crowds">
+          <label><input type="radio" name="crowds" value="avoid crowds"><span>Avoid them</span></label>
+          <label><input type="radio" name="crowds" value="fine with crowds"><span>Fine with them</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Not for me</legend>
+        <div class="chips" data-name="dislikes">
+          <label><input type="checkbox" value="tourist traps"><span>Tourist traps</span></label>
+          <label><input type="checkbox" value="nightlife"><span>Nightlife</span></label>
+          <label><input type="checkbox" value="long queues"><span>Long queues</span></label>
+          <label><input type="checkbox" value="shopping malls"><span>Malls</span></label>
+          <label><input type="checkbox" value="museums"><span>Museums</span></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Anything else? <small>(optional)</small></legend>
+        <textarea id="notes" rows="2" maxlength="500" placeholder="e.g. vegetarian, travelling with a toddler, loved Lisbon's Alfama"></textarea>
+      </fieldset>
+
+      <button type="submit" class="primary">Start exploring</button>
+      <button type="button" id="reset-profile" class="danger" hidden>Delete my taste profile and start over</button>
+    </form>
+  </main>
+
+  <!-- Chat -->
+  <main id="chat" hidden>
+    <div id="log" class="log" aria-live="polite"></div>
+    <form id="chat-form" class="composer">
+      <input id="message" type="text" autocomplete="off" maxlength="2000"
+             placeholder="Ask about a day, a place, a mood…" aria-label="Message">
+      <button type="submit" class="primary" id="send">Send</button>
+    </form>
+  </main>
+
+  <!-- My places: the visit log (places the user has been to, with a rating) -->
+  <main id="places" class="card" hidden>
+    <p class="lead">Places you've been. Rate them so I learn what you actually like.</p>
+    <form id="visit-form" autocomplete="off">
+      <fieldset>
+        <legend>Which place?</legend>
+        <div class="search">
+          <input id="place-search" type="text" maxlength="120" placeholder="Search a place, e.g. Galata" aria-label="Place name">
+          <ul id="place-results" class="results" hidden></ul>
+        </div>
+        <p id="place-picked" class="picked" hidden></p>
+      </fieldset>
+      <fieldset>
+        <legend>Your rating</legend>
+        <div class="chips single stars" id="stars">
+          <label><input type="radio" name="rating" value="1"><span>1</span></label>
+          <label><input type="radio" name="rating" value="2"><span>2</span></label>
+          <label><input type="radio" name="rating" value="3"><span>3</span></label>
+          <label><input type="radio" name="rating" value="4"><span>4</span></label>
+          <label><input type="radio" name="rating" value="5"><span>5</span></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Why? <small>(optional, this helps the most)</small></legend>
+        <textarea id="visit-note" rows="2" maxlength="500" placeholder="e.g. loved the fish sandwiches, the side streets were quiet"></textarea>
+      </fieldset>
+      <p id="visit-error" class="form-error" hidden></p>
+      <button type="submit" class="primary">Save visit</button>
+    </form>
+
+    <h2 class="list-title">Your visits</h2>
+    <ul id="visit-list" class="visits"></ul>
+    <p id="visit-empty" class="muted">Nothing yet.</p>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
