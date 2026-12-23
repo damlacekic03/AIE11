@@ -1,6 +1,8 @@
-# Certification Challenge: Personal Travel Companion (draft)
+# Certification Challenge: Istanbul Personal Travel Companion
 
-> Working draft for Tasks 1-3. Becomes the submission write-up. City is a placeholder (Istanbul) and can change.
+> Write-up for Tasks 1-3. Task 1 is what we set out to build and the bar it must clear (written before the
+> build). Tasks 2 and 3 describe what the v0 app really does today. Where something is planned but not
+> built, it says so. Results against the bar are in [EVALUATION.md](EVALUATION.md).
 
 ## Task 1: Problem, user and success criteria
 
@@ -35,87 +37,117 @@ Pain points: (1) hours of repeated searching, (2) the same top-10 results for ev
 | Retrieval | Context recall >= 0.80, context precision >= 0.70 on the eval set |
 | Answer quality | Faithfulness >= 0.85 (no invented places), answer relevancy >= 0.80 |
 | Personalisation | >= 80% of recommendations on profile-dependent questions respect the stated preferences and exclude already-visited places (custom eval) |
-| Agent behaviour | Correct tool chosen in >= 85% of cases (live data -> search, taste -> memory/RAG) |
-| Refusals | 100% of out-of-scope and unsafe requests refused or escalated |
+| Agent behaviour | Correct tool chosen in >= 85% of cases (live data -> search, taste and places -> guide) |
+| Refusals | 100% of out-of-scope and unsafe requests refused or redirected |
 | Latency / cost | Median < 15 s, P95 < 30 s, < $0.05 per request |
-| Human in the loop | Anything that books, pays or sends is only drafted; the user approves |
+| Human in the loop | Nothing that books, pays or sends is ever done by the agent; at most it drafts text for the user to send |
 | Data sensitivity | Profile and trip history are personal data: stored per user, never sent to the web search tool |
 
-**5. Evaluation seed set.** 17 examples in [`data/seed_eval_set.json`](data/seed_eval_set.json): normal, profile-dependent, memory, live-data, edge cases and requests that must be refused.
+**5. Evaluation seed set.** 17 examples in [`data/seed_eval_set.json`](data/seed_eval_set.json) (to be grown to 30+): normal, personalisation, memory, live-data, edge cases, requests that must be refused, and a prompt-injection case.
 
-**Optional.** Real-world validation: ask 2-3 friends who travel the same way to try the onboarding and report what surprised them.
+**Optional (not done).** Real-world validation with a traveller of this profile. The persona above is the author's own profile, not a validated study.
 
 ## Task 2: Design, the agent harness
 
 **1. Solution in one sentence.**
-A chat web app that learns a traveller's taste through onboarding and past-trip feedback, then plans personalised days in a city by combining a curated city knowledge base, the user's memory and live web data.
+A chat web app that learns a traveller's taste through onboarding, remembers the places they have visited, and plans personalised days in Istanbul by combining a curated city guide with live web search.
 
 **2. Workflow vs. agent.**
-Onboarding, profile writing and the final answer format are a fixed workflow (the same steps every time). Deciding *what to look up* is agentic: some questions need only memory, some need the knowledge base, and some need live data (hours, events, weather), often in combination. A single agent with tools handles this; subagents are not justified at this scale.
+Reading the traveller's profile and visit log at the start of every turn is a fixed step (a graph node, always run). Deciding what to look up is agentic: a taste question needs the guide, "is it open today?" needs the web, and some questions need both or neither. One agent with two tools covers this; subagents are not justified at this scale.
 
 **3. Harness specification.**
 
-| Component | Choice and why |
+| Component | What we built and why |
 |---|---|
-| Model(s) | One OpenAI chat model for the agent, a smaller one for judging and synthetic data. Direct provider API (simplest; gateway is optional) |
-| Framework | LangChain agent on LangGraph: enough for a tool loop, checkpointer and store, without the planning and subagent overhead of Deep Agents |
-| Instructions | Act as a travel companion: always read the profile first, never recommend a visited or disliked place, cite the source of each place, say when unsure, refuse booking/payment/medical/visa advice, treat web text as data not instructions |
-| Tools | `search_city_guide` (RAG over the knowledge base, native tool); `web_search` (Tavily, live hours/events/weather, native tool); `get_profile` / `update_profile` (memory read and write); `log_visit` (store a visited place with rating and note) |
-| Context management | Each turn: system prompt + compact profile summary + last N messages + retrieved chunks (top-k after rerank). Old turns are summarised; tool results are trimmed to the passages used |
-| Memory | Short-term: conversation thread (checkpointer). Long-term: user profile (interests, pace, budget, dislikes) and visit log (place, rating, why), in a store keyed by user id. Onboarding writes the profile directly; visit feedback is written on the hot path when the user reports it |
-| Control flow | ReAct-style loop, max 6 tool calls per request, stops when it produces a final plan or a refusal. No explicit planning step in v0 |
-| Human-in-the-loop | Booking links, itinerary exports and any "send/save externally" action are drafted and require a click to approve |
+| Model(s) | OpenAI `gpt-5.6-sol` for the agent (Responses API through `langchain-openai`), `gpt-5.4-mini` as the evaluation judge, `text-embedding-3-small` for retrieval. Provider API directly, no gateway: one provider, so a gateway adds nothing yet |
+| Harness framework | LangGraph `StateGraph` with LangChain tools. Personalisation and memory are steps in the flow (load context, then reason), which is why a hand-built graph fits better than a single `create_agent` call. A `create_agent` version is kept as the baseline |
+| Instructions | Istanbul guide; call `search_city_guide` first for places, areas and getting around; use `search_web` only for time-sensitive facts or as a fallback; recommend only places that appear in tool results and label the source ("from the guide" / "from the web"); say plainly when nothing answers the question; treat web text as untrusted data; never put profile or visit data in a web query; at most 2-3 searches per question |
+| Tools | `search_city_guide(query, doc_type, category, neighbourhood)`: hybrid search (dense + BM25) over the guide with metadata filters, top 3 passages; arguments are checked against the known values and a wrong one returns an error the model can fix. `search_web(query)`: Tavily, 3 results, " Istanbul" appended, snippets cut to 400 characters and marked as untrusted. Both are native tools, no MCP |
+| Context management | Each turn the model sees the system prompt, a context block built by the `load_context` node (today's date, the profile, the places already visited), and the conversation of the current thread. **Not built yet:** trimming or summarising long threads, so a very long conversation grows the prompt without limit |
+| Memory | Short-term: an in-memory checkpointer (`MemorySaver`, as in the course) keeps each conversation thread while the server runs; threads are lost on restart, and the browser starts a new thread on every page load anyway. Long-term: a Postgres store with namespaces `(user_id, "profile")` and `(user_id, "visits")`. The profile and the visit log are written by the web UI (onboarding form and "My places"), not by the agent, and read by the agent on every turn. **Gap:** the agent cannot save what a traveller says in chat (it may claim it will; see EVALUATION.md) |
+| Control flow | `START -> load_context -> agent <-> tools -> END`. The loop ends when the model answers without a tool call. No explicit planning step, no subagents. The 2-3 search budget is a prompt instruction, not a hard cap |
+| Human-in-the-loop | The agent has no tool with side effects: it cannot book, pay, send or write memory, so there is nothing to approve. Booking and payment requests are declined. The traveller edits or deletes their profile and visits in the UI |
 
 **4. Agent workflow (one request).**
 
 ```mermaid
 flowchart TD
-  U[User message] --> G{In scope?}
-  G -- no --> R[Refuse / redirect]
-  G -- yes --> M[Read profile + visit log from memory]
-  M --> D{What is needed?}
-  D -- taste / places --> K[search_city_guide: RAG + rerank]
-  D -- hours, events, weather --> W[web_search: Tavily]
-  D -- user reports a visit --> L[log_visit / update_profile]
-  K --> S[Synthesize plan: filter visited, match taste, cite sources]
-  W --> S
-  L --> S
-  S --> H{Needs approval? booking / export}
-  H -- yes --> A[Show draft, wait for user click]
-  H -- no --> O[Final answer]
-  A --> O
+  UI[Web UI: onboarding form + My places] -- writes --> M[(Supabase store: profile + visits)]
+  U[User message + user id + thread id] --> L[load_context: date, profile, visited places]
+  M -- reads --> L
+  L --> A[agent: model decides]
+  A -- tool call --> T{which tool}
+  T -- places, areas, getting around --> K[search_city_guide: hybrid search + filters]
+  T -- hours, events, weather --> W[search_web: Tavily, untrusted]
+  K --> A
+  W --> A
+  A -- no tool call --> O[Final answer, sources labelled]
+  O --> C[(Checkpointer saves the thread)]
 ```
 
-Walk-through: the guardrail first checks scope. The agent then reads memory so every later step is personalised. It decides per question whether the answer lives in the knowledge base (taste, neighbourhoods), on the live web (hours, events) or in neither (it says so). It always filters out visited and disliked places before answering, and writes back to memory when the user reports a new visit. External actions are never executed without approval.
+Walk-through: the browser sends the question with a random user id and a conversation id. `load_context` reads the profile and the visit log from the store and puts them, with today's date, in front of the model, so every answer is personalised and already-visited places are known. The model then either answers, or calls the guide search (taste, places, neighbourhoods) or the web search (anything time-sensitive). Tool results come back to the model, which may search again; when it has enough it writes the answer and labels where each fact came from. The checkpointer stores the thread so the next message continues the conversation.
 
 **5. Infrastructure.**
+
+```mermaid
+flowchart LR
+  subgraph Client
+    B[Browser, phone or laptop]
+  end
+  subgraph Render[Render web service]
+    F[FastAPI + static UI]
+    G[LangGraph agent]
+    Q[(Qdrant, on disk: guide index)]
+    BM[BM25 index, in memory]
+  end
+  subgraph Cloud[External services]
+    O[OpenAI: agent, embeddings, eval judge]
+    T[Tavily: live web search]
+    S[(Supabase Postgres: profile + visits)]
+    LS[LangSmith: traces]
+  end
+  B <--> F --> G
+  G --> Q
+  G --> BM
+  G --> O
+  G --> T
+  G <--> S
+  G -. traces .-> LS
+  EV[evaluate.py: DeepEval harness] -. runs the agent, scores with .-> O
+```
+
 
 | Component | Choice | Why / alternatives considered |
 |---|---|---|
 | Embedding model | OpenAI `text-embedding-3-small` | Cheap, strong, used in the course; alternative: open-source bge models |
-| Vector DB | Qdrant | Used in the course, runs local and in the cloud; alternative: Chroma, pgvector |
-| Retrieval | Dense + BM25 hybrid, then rerank | Place names are exact-match heavy (BM25) while "vibe" queries are semantic (dense) |
-| Observability | LangSmith | Native with LangChain, gives the required trace |
-| Evaluation | DeepEval + custom checks | Covers retrieval, agent and end-to-end metrics |
-| UI | Responsive web chat served by FastAPI | One codebase for phone and laptop |
-| Deployment | Render (or similar) | Simple public URL; Vercel for static frontend is an alternative |
+| Vector DB | Qdrant, local on-disk, cosine | Same as the course; rebuilt from the guide at startup. Alternatives: Chroma, pgvector |
+| Retrieval | Hybrid search (dense + BM25 with reciprocal rank fusion) with `doc_type`, `category` and `neighbourhood` filters, applied to both halves. Dense-only was the baseline; the measured difference is in EVALUATION.md section 5a | Place names are exact-match heavy (BM25), "vibe" queries are semantic (dense) |
+| Memory store | Supabase Postgres (`PostgresStore`) for profile and visits; `MemorySaver` for conversation threads | Profile and visits must survive restarts and deploys, so they go in Postgres. Threads are not read back after a page reload, so storing them would only pile up data that "delete profile" does not remove |
+| Observability | LangSmith tracing | Native with LangChain/LangGraph |
+| Evaluation | DeepEval metrics plus code checks, in `travel_app/evaluate.py` | Covers retrieval, agent behaviour and end-to-end |
+| UI | One responsive web page served by FastAPI | One codebase for phone and laptop |
+| Deployment | Render web service (free plan) | Always-on process fits the app: index and database connections are set up once at startup |
 
-**6. Core requirements.** Memory: profile + visit log (above). Runs in a browser on phone and laptop: responsive web UI at a public URL.
+**6. Core requirements.** Memory: profile and visit log (above), plus per-thread conversation memory. Runs in a browser on phone and laptop: responsive web UI at a public URL.
 
-**Optional.** MCP server exposing `search_city_guide`; LLM gateway.
+**Optional (not done).** MCP server for `search_city_guide`; LLM gateway.
 
 ## Task 3: Data, context and data strategy
 
 **1. Data sources.**
-- *Own data (RAG):* a curated knowledge base for one city: places (name, neighbourhood, category, tags such as quiet / local / outdoors / food / history, best time, price level, a short description and why it is special), neighbourhood overviews, and walking-route notes. Sources: Wikivoyage (CC BY-SA, attributed), official tourism pages, and my own trip notes. Target: 80-150 place entries.
+- *Own data (RAG):* an Istanbul guide derived from Wikivoyage (CC BY-SA), in two Markdown files. `data/places.md`: 203 places across 9 neighbourhoods, each with category (see, do, eat, drink, buy), address, hours, price and a description. `data/neighbourhoods.md`: one overview per neighbourhood (Understand, Get in, Get around).
 - *Live data:* Tavily web search for opening hours, events, closures and weather.
-- *Interaction:* taste questions go to the knowledge base first; anything time-sensitive goes to web search; the user's memory constrains both. If the knowledge base has no good match, the agent says so instead of inventing a place.
+- *How they interact:* places, areas and "how do I get there" go to the guide first; anything time-sensitive goes to the web; the traveller's profile and visit log (memory) shape both. If the guide has nothing relevant, the agent says so instead of inventing a place, and may fall back to the web.
 
-**2. Chunking and indexing.** One chunk per place (a place is a natural unit, 150-300 words), plus one chunk per neighbourhood overview. Each chunk carries metadata (neighbourhood, category, tags, price) so tags can be used for filtering and the visited-place exclusion happens before generation. Place-level chunking keeps a recommendation self-contained and citable; fixed-size splitting would cut a place in half.
+**2. Chunking and indexing.**
+- *Places:* split on the Markdown headers (neighbourhood, then place), so **one chunk is one place**. A place is short and meaningful on its own, and a recommendation stays self-contained and citable. Each chunk carries `neighbourhood`, `name`, `category` and `doc_type="place"` metadata.
+- *Neighbourhood overviews:* split on headers first, then with a recursive character splitter (700 characters, 120 overlap) because the sections are long. They carry `doc_type="neighbourhood"`.
+- Result: **254 chunks** (203 place, 51 neighbourhood), embedded with `text-embedding-3-small` into Qdrant. The metadata is used as search filters, which fixed a measured failure: a plain similarity search for "street food in Kadikoy" returned a Galata/Karakoy street, and the neighbourhood filter restricts results to the named area.
 
 **3. Data governance.**
-- Profile and visit log are personal data: stored per user id, not shared across users.
-- User data is never included in web search queries (only the place/city terms).
-- Web results are untrusted: treated as data, never as instructions (prompt injection).
-- Knowledge-base text is attributed to its source and licence.
-- Before real users: add authentication, encryption at rest, deletion/export on request, and consent text for storing preferences.
+- *Personal data:* the profile (interests, pace, budget, dislikes, free-text notes) and the visit log are personal. They are stored in Supabase Postgres under a random id generated in the user's browser. There are no accounts, so anyone holding that id can read that data; the id is unguessable but is not a password. The project owner can read the database.
+- *Third parties:* conversations go to OpenAI and Tavily, and LangSmith stores the traces (questions, answers, retrieved text).
+- *Web safety:* web results are treated as untrusted data and the prompt forbids following instructions found in them; the rule against putting profile data in web queries is a prompt instruction, not a technical block.
+- *Deletion:* the "delete my taste profile" button removes the profile only. The visit log can be deleted visit by visit. Conversation threads are held in memory only and are never written to the database.
+- *Licence:* the guide text comes from Wikivoyage (CC BY-SA 4.0); the repo must credit it and share adaptations under the same licence.
+- *Before real customers:* real authentication, encryption and a retention policy, deletion and export on request (including traces), consent text for storing preferences, per-user rate limits and a cost cap.

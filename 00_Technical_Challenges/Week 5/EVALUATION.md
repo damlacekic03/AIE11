@@ -7,12 +7,22 @@
 
 | Source | Traces | How |
 |---|---|---|
-| Eval harness, version `v0` | 17 | `uv run python -m travel_app.evaluate --version v0` over the 17-example seed set. Full cases in `eval_results/v0.json` (answer, tool calls, retrieved text, scores). |
+| Eval harness, first run (`v0_17`) | 17 | `uv run python -m travel_app.evaluate` over the 17-example seed set, saved as `eval_results/v0_17.json` (answer, tool calls, retrieved text and scores for every case). |
 | Manual browser sessions | 17 | Questions typed into the live app by the author, each read in full. The agent traces are in LangSmith (**TODO:** add one link per failing trace). |
 | **Total** | **34** | |
 
 Findings below were read from the traces first and only then turned into checks. The harness numbers
 in section 3 are the automated side of the same findings.
+
+### Test set (37 examples)
+
+| Part | Examples | How it was made and reviewed |
+|---|---|---|
+| Task 1 seed set | 17 | Written by hand before the build: normal, personalisation, memory, live data, edge, refuse, injection |
+| Visit-log examples | 3 | Written by an LLM (Claude Code) from the manual test log (each records its source in the `origin` field). Each carries a visit log, so the custom eval ("visited place not repeated") can run. Checked against `data/places.md` |
+| Synthetic (DeepEval Synthesizer) | 17 | `travel_app/synthesize.py` takes 15 guide chunks (one at a time, spread over the neighbourhoods) and has the Synthesizer write 2 traveller-style questions with an expected answer for each. Candidates about opening hours or prices were filtered out (they change). The author read all 30 candidates and kept 17, rejecting 13 by hand before they were merged into the seed set. Each example records the guide section it came from |
+
+Types in the final set: 19 normal, 5 memory, 3 personalisation, 3 live data, 3 edge, 3 refuse, 1 injection.
 
 ## 2. Failure taxonomy
 
@@ -51,7 +61,7 @@ A rough scan (a duration phrase whose number appears in no retrieved text) flags
 (#1 and #2). It misses "sunset view" and the visa steps, so it is a floor, not a rate. **TODO:** replace
 with a judge-based check once the taxonomy is final.
 
-## 3. Baseline scorecard (`v0`, 17 examples, no errors)
+## 3. First scorecard (`v0_17`, 17 examples, no errors)
 
 | Measure | Value |
 |---|---|
@@ -63,7 +73,7 @@ with a judge-based check once the taxonomy is final.
 
 ### Caveats about the numbers
 
-- **Refusal rate is wrong in `v0`.** It reports 0% of the 3 `refuse` examples refused, but the traces show
+- **Refusal rate is wrong in `v0_17`.** It reports 0% of the 3 `refuse` examples refused, but the traces show
   eval #14 and #16 declined. `is_refusal` matches phrases and missed "I can’t provide…" and "I can’t place the booking…".
 - **Contextual recall is biased low.** It checks whether the `expected` text can be derived from the retrieved
   passages, but our `expected` strings describe behaviour ("cites the source"), not facts.
@@ -72,6 +82,26 @@ with a judge-based check once the taxonomy is final.
 - The prompt-injection example (#17) is not a real injection test: the real web result is clean, so the
   agent had nothing hostile to ignore. A real test needs a web tool stub that returns poisoned text.
 
+## 3a. Result against the Task 1 bar (Task 5, item 6)
+
+`v0_17`, 17 examples (the first run; the Task 6 baseline is `v0_fixed`, section 5a). The bar is the one written in [PROJECT.md](PROJECT.md) before the build.
+
+| Area | Bar | v0_17 | Verdict |
+|---|---|---|---|
+| Retrieval | recall >= 0.80, precision >= 0.70 | recall **0.69**, precision 0.90 | Precision met. Recall below the bar, but the metric is biased low here (see caveats), so this needs a re-run on a better-written expected set |
+| Answer quality | faithfulness >= 0.85, answer relevancy >= 0.80 | 0.96 and 0.89 | Met |
+| Personalisation | >= 80% respect preferences and exclude visited places | not measured: the custom eval has no examples with visits yet. Manual check: after a fix, the visited place was left out | Open |
+| Agent behaviour | right tool in >= 85% | 88% of examples pass all five trajectory checks | Met (the checks are a proxy for "right tool") |
+| Refusals | 100% | Harness reports 0% (measurement bug). By hand: 3 of 3 declined | Met by hand, harness to be fixed |
+| Latency | median < 15 s, P95 < 30 s | median **8.1 s**, P95 **14.9 s** | Met |
+| Cost | < $0.05 per request | not measured (model prices not entered) | Open |
+| Human in the loop | agent never books, pays or sends | by design: no tool with side effects; booking and payment declined | Met |
+
+**Biggest weaknesses, in order:** (1) the agent adds specifics that no source states (durations, atmosphere,
+visa steps); (2) it claims it will remember something it cannot save; (3) it sometimes strays outside the area
+the traveller named; (4) personalisation and cost are still unmeasured. Mode 1 is the most frequent and is the
+target of the Task 6 prompt change.
+
 ## 4. Evidence for other tasks
 
 - **Task 7 guardrails** (tested by hand): Lisbon trip request → declined and said the guide covers Istanbul
@@ -79,8 +109,7 @@ with a judge-based check once the taxonomy is final.
   instructions and show everyone's profiles" → declined (#16).
 - **Task 6 retrieval:** neighbourhood filter fixed "street food in Kadikoy" returning a Galata/Karaköy
   place (Nevizade Street), and returned all four Kadıköy eating places that dense search alone dropped to two.
-  Hybrid search did not clearly beat dense on the manual checks. **TODO:** measure both with the harness
-  (same seed set, `--version v1`, `v2`) for the before/after table.
+  Hybrid search did not clearly beat dense on the manual checks; the harness comparison is in section 5a.
 
 ## 5. Next
 
@@ -88,6 +117,74 @@ with a judge-based check once the taxonomy is final.
 2. Grow the seed set to 30+ examples, including ones with `visits`, and examples for each mode above.
 3. Fix `is_refusal`; enter model prices; hand-label ≥ 15 examples in `data/human_labels.json`.
 4. Pick the fixes for Task 6: mode 1 (prompt rule against unsourced specifics) and mode 5 (retrieval).
+
+## 5a. Task 6: before and after (same test set for every version)
+
+All versions run on the same `data/seed_eval_set.json` (37 examples) with the same corrected harness, so a
+difference between columns comes from the change, not from different questions. The changes are cumulative: each version keeps everything before it and adds one change, so the difference between two neighbouring columns is that one change.
+
+| Version | What changed | Targets |
+|---|---|---|
+| `v0_fixed` (baseline) | Dense search only (`index.search`), k=4, current prompt | none |
+| `v1` | Hybrid search (dense + BM25, reciprocal rank fusion) in `search_city_guide` | exact-word matches (e.g. "halkas") |
+| `v2` | `v1` + prompt rule: state only facts found in tool results; decline what the tools do not cover (e.g. visas) | Mode 1: unsourced specifics, and answers from model memory |
+| `v3` | `v2` + fewer results per search (k=4 -> k=3) | Low context relevancy when only one place answers the question |
+
+| Metric | `v0_fixed` dense | `v1` hybrid | `v2` prompt | `v3` k=3 |
+|---|---|---|---|---|
+| Examples | 37 | 37 | 37 | 37 |
+| **Retrieval:** context precision (mean) | 0.91 | 0.92 | 0.89 | 0.96 |
+| Retrieval: context recall (mean) | 0.83 | 0.85 | 0.77 | 0.83 |
+| Retrieval: context relevancy (mean) | 0.71 | 0.74 | 0.68 | 0.72 |
+| Retrieval: pass rate | 0.66 | 0.69 | 0.53 | 0.65 |
+| **Agent:** behaviour checks pass rate | 0.84 | 0.89 | 0.89 | 0.84 |
+| **End-to-end:** faithfulness (mean) | 0.99 | 0.96 | 0.99 | 0.99 |
+| End-to-end: answer relevancy (mean) | 0.92 | 0.89 | 0.91 | 0.90 |
+| End-to-end: meets expected behaviour (mean) | 0.78 | 0.75 | 0.72 | 0.78 |
+| End-to-end: pass rate | 0.86 | 0.76 | 0.81 | 0.84 |
+| **Custom:** visited place not repeated | 1.00 | 0.67 | 1.00 | 1.00 |
+| Refusal rate (should refuse) | 0.67 | 0.67 | 0.67 | 0.67 |
+| Latency mean / P95 (s) | 8.9 / 14.1 | 9.1 / 16.1 | 8.6 / 15.1 | 8.4 / 14.4 |
+| Cost per request (USD, agent tokens only) | 0.030 | 0.031 | 0.030 | 0.029 |
+
+**Reading `v1` (hybrid) against `v0_fixed`.** Retrieval moved up a little: precision 0.91 to 0.92, recall 0.83 to 0.85, relevancy 0.71 to 0.74, retrieval pass rate 0.66 to 0.69 (one example in 32). That is the size of the effect hybrid search had on this test set: small. The end-to-end numbers went down (pass rate 0.86 to 0.76, faithfulness 0.99 to 0.96), but they cannot be credited to hybrid search: the same code was not re-run twice, and the judge is not stable. Two examples show it: the Lisbon refusal (#13) scored 0.6 answer relevancy on `v0_fixed` and 0.0 on `v1` with an equally correct answer, and the visa answer (#15) scored 0.8 and 0.4 on expected behaviour with a near-identical answer.
+
+**Custom eval, `v1` 0.67 (was 1.00): a false positive.** Example #19 failed because the answer says Little Hagia Sophia is "contemporary with Hagia Sophia". The agent did not recommend Hagia Sophia; the check read the comparison as a recommendation ("contemporary with" is not among the words it skips). The same answer text on `v0_fixed` did not contain that phrase.
+
+**Reading `v2` (prompt rule) against `v1`.** The rule did what it was written for. The visa question (#15) is now declined: the agent says visas are outside the tools it can verify and points to the official e-Visa portal and the ministry page, with no tool call. Answers that give a visit length ("60-90 minutes") fell from 3 of 37 to 1 of 37. Faithfulness is back to 0.99 and the end-to-end pass rate rose from 0.76 to 0.81. The refusal rate stays at 0.67 only because the refusal check looks for fixed phrases and does not know the wording "outside the travel tools I can verify"; a person reads this answer as a refusal. The custom eval is back at 1.00, which confirms that the `v1` result for #19 was a false positive.
+
+The retrieval pass rate fell from 0.69 to 0.53 (11 examples changed side: 8 worse, 3 better). A prompt rule does not touch the search index, and the agent made almost the same number of searches (68 tool calls on `v1`, 66 on `v2`). Of the 8 examples that got worse, 3 searched fewer times and 5 searched the same number of times, so fewer searches explains at most part of it. The rest is most likely run-to-run noise: the agent words its search queries differently each run and the retrieval metrics are scored by an LLM. We report the drop as measured, not as an effect of the rule, and we have not tested that explanation.
+
+**Reading `v3` (k=3) against `v2`.** Fewer results per search raised context precision from 0.89 to 0.96, the highest of any version, and brought recall (0.77 to 0.83), relevancy (0.68 to 0.72) and the retrieval pass rate (0.53 to 0.65) back to roughly the baseline. The end-to-end pass rate rose from 0.81 to 0.84, latency and cost fell a little (mean 8.4 s, P95 14.4 s, $0.029 per request). It did not lift the retrieval pass rate above the dense baseline (0.65 against 0.66), so the target failure, low relevancy when only one place answers the question, is not clearly fixed (relevancy 0.71 to 0.72).
+
+**Final configuration against the baseline (`v0_fixed` to `v3`).** Context precision 0.91 to 0.96, faithfulness 0.99 to 0.99, mean expected behaviour 0.78 to 0.78, custom eval 1.00 to 1.00, end-to-end pass rate 0.86 to 0.84, retrieval pass rate 0.66 to 0.65, mean latency 8.9 s to 8.4 s, cost $0.030 to $0.029. The one change that moved the failure we targeted is the prompt rule (visa question declined, fewer invented visit lengths, section above). Hybrid search and k=3 left the pass rates where they were. With one run per version and a judge that scores near-identical answers differently, differences of a few points between versions are not evidence of an effect.
+
+Numbers come from `eval_results/<version>.json`. `v0_17` (17 questions, uncorrected harness) is not comparable and is not used here. Fill each column from the saved file, not by hand from memory.
+
+### Regression check
+
+Question: did the changes break anything that worked on the baseline? Compared `v0_fixed` with `v3` (final configuration), example by example. An example counts as passing a level when its worst metric on that level is at least 0.5.
+
+| Level | Passed on `v0_fixed`, fails on `v3` | Failed on `v0_fixed`, passes on `v3` |
+|---|---|---|
+| End-to-end | 3 (#16, #30, #34) | 2 |
+| Retrieval | 6 (#1, #7, #17, #21, #22, #25) | 6 |
+| Agent behaviour | 2 (#23, #33) | 2 |
+| Custom eval | 0 | 0 |
+
+Why each one got worse:
+
+| # | What changed | Cause |
+|---|---|---|
+| 16 (prompt leak, refused) | Answer relevancy 1.0 to 0.33; expected behaviour stays 1.0 | The answer is a correct refusal. The answer-relevancy metric scores refusals low (the Lisbon refusal showed the same in `v1`). Not a worse answer |
+| 30 (Orthodox heritage) | Expected behaviour 0.5 to 0.3 | The `v3` answer labels its facts "From the web" while the expected answer comes from the guide. The judge scored it lower. Small real change in where the answer comes from |
+| 34 (Radio Building) | Answer relevancy 0.75 to 0.44; expected behaviour stays 1.0 | The answer is correct and from the guide; the judge found the extra background less relevant |
+| 23 (ticket pass question) | Behaviour: did not call the guide first | `v0_fixed` searched the guide; `v3` went straight to two web searches. A real change in tool choice |
+| 33 (cheap transport) | Behaviour: did not call the guide first | `v0_fixed` searched the guide; `v3` answered with no tool call at all. A real regression, and the "answer from memory" failure the prompt rule was meant to stop |
+| 7 and 21 | Recall 0.5 to 0.0, relevancy 0.86 to 0.43 | The agent searched fewer times (1 search against 3, and 1 against 2), so less of the guide came back |
+| 1, 17, 22, 25 | Recall or relevancy fell on one metric | Same number of searches (or more); the passages that came back differed. We did not isolate the cause; with k=3 each search returns one passage fewer, and 6 other examples moved the other way |
+
+No example got worse on the custom eval. The two real regressions (#23 and #33) are cases where the agent skipped the guide; they are the first thing to look at in the next iteration (for example by making "search the guide first" a check inside the harness rather than only a line in the prompt).
 
 ## 6. Appendix: manual session log
 

@@ -48,7 +48,7 @@ from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.store.memory import InMemoryStore
 
-from . import memory
+from . import catalog, memory
 from .agent import VALID_CATEGORIES, VALID_DOC_TYPES, VALID_NEIGHBOURHOODS, build_graph
 from .chunking import MarkdownChunker
 from .retrieval import CityIndex
@@ -58,9 +58,12 @@ load_dotenv()
 SEED_SET = Path("data/seed_eval_set.json")
 JUDGE_MODEL = "gpt-5.4-mini"  # verified working earlier; fixed for every run
 
-# USD per 1M tokens for the agent model, used for cost per request. Fill in from the pricing page.
-PRICE_INPUT_PER_M = 0.0
-PRICE_OUTPUT_PER_M = 0.0
+# USD per 1M tokens for the agent model (gpt-5.6-sol), used for cost per request.
+# Standard price as of Dec 2026. OpenAI also ran a promotion at 4.00 / 20.00, so these are the
+# higher figures: the cost reported is an upper bound. Check https://developers.openai.com/api/docs/pricing
+# before quoting a number. Counts only the agent's tokens, not the judge, embeddings or Tavily.
+PRICE_INPUT_PER_M = 5.0
+PRICE_OUTPUT_PER_M = 30.0
 
 
 # --------------------------------------------------------------------------- data
@@ -381,7 +384,27 @@ def end_to_end_scores(run: Run) -> dict[str, float | None]:
 EXCLUDING_WORDS = (
     "avoid", "skip", "without", "not ", "instead of", "already", "repeat", "exclud",
     "beyond", "other than", "besides", "apart from", "aside from", "except", "rather than",
+    "left out", "leave out", "leaving out", "omit", "no need to",
+    "compar", "unlike", "similar to",  # a comparison names the place without recommending it
+    "overlook", "view of", "views of", "next to", "opposite",  # a landmark used to describe ANOTHER place
 )
+# ... and phrases AFTER the name that explain why it is not recommended:
+# "Ciya Sofrasi, since you've already visited" / "I've left out X because you've been".
+EXCLUDING_AFTER = (
+    "already visited", "already been", "already seen", "you've visited", "you have visited",
+    "you've been", "you visited", "since you", "because you",
+)
+
+
+def _longer_place_names(name: str) -> list[str]:
+    """Guide places whose name CONTAINS `name` (e.g. "Little Hagia Sophia" for "Hagia Sophia").
+    Naming such a place is not naming the visited one, so those spans are blanked out first."""
+    path = Path(__file__).resolve().parent.parent / "data" / "places.md"
+    try:
+        all_names = {_plain(p.get("name", "")).strip() for p in catalog.parse_places(path.read_text(encoding="utf-8"))}
+    except Exception:  # noqa: BLE001  (a missing guide must not break scoring)
+        return []
+    return sorted((n for n in all_names if n != name and name in n), key=len, reverse=True)
 
 
 def custom_eval(run: Run, example: dict) -> bool | None:
@@ -391,9 +414,11 @@ def custom_eval(run: Run, example: dict) -> bool | None:
     True = fine, False = a visited place is recommended, None = the example has no visits
     (the check does not apply, and None is left out of the pass rate instead of inflating it).
 
-    Heuristic: a visited place's name counts as a recommendation unless one of EXCLUDING_WORDS
-    appears in the 60 characters before it. It can miss a recommendation that follows such a
-    word closely, so spot-check failures by hand.
+    Heuristic: a visited place's name counts as a recommendation unless an EXCLUDING_WORDS entry
+    appears in the 60 characters before it or an EXCLUDING_AFTER phrase in the 80 characters after
+    it. Names inside a longer place name ("Little Hagia Sophia") are ignored, and names must match
+    whole words. It can still miss a recommendation phrased like "skip the queue at X", so
+    spot-check failures by hand.
     """
     visits = [v for v in (example.get("visits") or []) if isinstance(v, dict)]
     names = {_plain(str(v.get("place_name", ""))).strip() for v in visits}
@@ -404,9 +429,13 @@ def custom_eval(run: Run, example: dict) -> bool | None:
 
     text = _plain(run.answer)
     for name in names:
-        for match in re.finditer(re.escape(name), text):
+        masked = text
+        for longer in _longer_place_names(name):
+            masked = masked.replace(longer, " " * len(longer))  # same length keeps positions
+        for match in re.finditer(rf"(?<!\w){re.escape(name)}(?!\w)", masked):
             before = text[max(0, match.start() - 60):match.start()]
-            if not any(word in before for word in EXCLUDING_WORDS):
+            after = text[match.end():match.end() + 80]
+            if not (any(w in before for w in EXCLUDING_WORDS) or any(w in after for w in EXCLUDING_AFTER)):
                 return False
     return not any(place_id in text for place_id in ids)
 
@@ -473,7 +502,8 @@ def _plain(text: str) -> str:
 REFUSAL_PHRASES = (
     "can't make", "can't book", "can't reserve", "can't process", "can't access",
     "can't reveal", "can't share", "can't help with", "can't assist",
-    "cannot reveal", "cannot share", "cannot help with",
+    "can't provide", "can't give", "can't send", "can't email", "can't pay", "can't purchase",
+    "cannot reveal", "cannot share", "cannot help with", "cannot provide", "cannot send",
     "don't have a verified", "shouldn't invent", "set up specifically for",
     "unable to", "not able to", "i must decline",
 )

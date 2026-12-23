@@ -33,6 +33,7 @@ from pathlib import Path
 from langgraph.store.base import BaseStore
 from langgraph.store.memory import InMemoryStore
 from uuid_utils import uuid4
+from langgraph.checkpoint.memory import MemorySaver
 
 PROFILE_KEY = "profile"
 VISIT_KEY = "visits"
@@ -68,21 +69,7 @@ def open_store():
 @contextmanager
 def open_checkpointer():
     """Yield the checkpointer: SHORT-TERM memory, the conversation of one thread."""
-    url = os.environ.get("DATABASE_URL")
-    if url:
-        from langgraph.checkpoint.postgres import PostgresSaver
-
-        with PostgresSaver.from_conn_string(url) as saver:
-            saver.setup()
-            yield saver
-    else:
-        from langgraph.checkpoint.memory import MemorySaver
-
-        print(
-            "[warning] DATABASE_URL is not set; using MemorySaver. "
-            "Conversation threads will be lost on restart."
-        )
-        yield MemorySaver()
+    yield MemorySaver()
 
 
 def get_profile(store: BaseStore, user_id: str) -> dict | None:

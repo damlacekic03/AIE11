@@ -1,0 +1,212 @@
+[
+ {
+  "question": "I’m interested in neo-Baroque design and Ottoman history, and I’m in Asian Bosphorus—what makes Küçüksu Pavilion worth visiting?",
+  "expected_answer": "Küçüksu Pavilion is worth visiting for its neo-Baroque design and its history as a summer retreat and hunting lodge for Ottoman nobility. It was completed in 1857 and is now a museum in Asian Bosphorus.",
+  "source": "Asian Bosphorus / Küçüksu Pavilion",
+  "source_text": "### Küçüksu Pavilion\nNeighbourhood: Asian Bosphorus\nCategory: see\nAddress: Küçüksu Cd\nHours: Tu-Sun 09:00-17:00\nPrice: Adult 300 TL\nDescription: A summer retreat and hunting lodge for Ottoman nobility, completed in 1857 in neo-Baroque style. It’s now a museum.",
+  "keep": true
+ },
+ {
+  "question": "I’m looking for a neo-Baroque Ottoman summer retreat on the Asian side of the Bosphorus—what site should I see?",
+  "expected_answer": "You should see Küçüksu Pavilion on the Asian Bosphorus. It was completed in 1857 in neo-Baroque style as a summer retreat and hunting lodge for Ottoman nobility, and it is now a museum.",
+  "source": "Asian Bosphorus / Küçüksu Pavilion",
+  "source_text": "### Küçüksu Pavilion\nNeighbourhood: Asian Bosphorus\nCategory: see\nAddress: Küçüksu Cd\nHours: Tu-Sun 09:00-17:00\nPrice: Adult 300 TL\nDescription: A summer retreat and hunting lodge for Ottoman nobility, completed in 1857 in neo-Baroque style. It’s now a museum.",
+  "keep": true
+ },
+ {
+  "question": "I'm spending 7 days on Istanbul’s Asian Side and want the best MegaPass tier that combines tours, cruises, and attractions. Which one should I choose?",
+  "expected_answer": "MegaPass Istanbul is a good choice for a 7-day stay on Istanbul’s Asian Side, since its passes are valid for 7 days from first use. For the best mix of tours, cruises, and attractions, the Deluxe City Pass includes a dinner cruise, whirling dervish ceremony, and access to all listed attractions.",
+  "source": "Asian Side / MegaPass Istanbul",
+  "source_text": "### MegaPass Istanbul\nNeighbourhood: Asian Side\nCategory: see\nAddress: Gumussuyu, İnonu Cd. No 11\nPrice: €116–€284, depending on the pass\nDescription: MegaPass Istanbul offers several city pass options combining Bosphorus cruises, guided tours, and access to key attractions. Travelers can choose from: Classic City Pass: Includes a Bosphorus cruise, guided Blue Mosque tour, transportation card with 5 rides, and access to two attractions. Premium City Pass: Adds a hop-on hop-off bus tour, a Turkish bath experience, and access to four attractions. Deluxe City Pass: Includes a dinner cruise, whirl",
+  "keep": false
+ },
+ {
+  "question": "I’m in Istanbul and I’m interested in cruises and cultural shows—how do MegaPass Classic, Premium, and Deluxe differ in what they include?",
+  "expected_answer": "MegaPass Istanbul is a good option if you want cruises and cultural shows, with passes valid for 7 days from first use. The Classic includes a Bosphorus cruise and guided Blue Mosque tour, the Premium adds a hop-on hop-off bus tour and Turkish bath, and the Deluxe includes a dinner cruise and whirling dervish ceremony.",
+  "source": "Asian Side / MegaPass Istanbul",
+  "source_text": "### MegaPass Istanbul\nNeighbourhood: Asian Side\nCategory: see\nAddress: Gumussuyu, İnonu Cd. No 11\nPrice: €116–€284, depending on the pass\nDescription: MegaPass Istanbul offers several city pass options combining Bosphorus cruises, guided tours, and access to key attractions. Travelers can choose from: Classic City Pass: Includes a Bosphorus cruise, guided Blue Mosque tour, transportation card with 5 rides, and access to two attractions. Premium City Pass: Adds a hop-on hop-off bus tour, a Turkish bath experience, and access to four attractions. Deluxe City Pass: Includes a dinner cruise, whirl",
+  "keep": true
+ },
+ {
+  "question": "I'm near Taksim and I like museums with Ottoman-era artifacts and Byzantine history—what should I see?",
+  "expected_answer": "You should see the Military Museum in Beyoglu near Taksim. It has 5,000 pieces from the Ottoman era through WWII, including the huge Byzantine chain from the 1453 siege of Constantinople.",
+  "source": "Beyoglu / Taksim / New City / Military Museum",
+  "source_text": "### Military Museum\nNeighbourhood: Beyoglu / Taksim / New City\nCategory: see\nAddress: Cumhuriyet Cd, Harbiye\nHours: Wed-Sun 09:00-17:00\nDescription: Among the exhibition of this museum are five thousand pieces from the Ottoman era through WWII, with the most prominent piece possibly being the huge chain that the Byzantines stretched across the mouth of the Golden Horn to keep out the Sultan's navy in 1453 during the siege of Constantinople. In the yard of the museum, the Janissary Band (Mehter Takımı), the world’s oldest military band gives concerts of march music in traditional uniforms each ",
+  "keep": false
+ },
+ {
+  "question": "I'm in Istanbul and I enjoy history, especially military exhibits and live traditional music. Could you compare the Military Museum’s Ottoman-WWII exhibits with its daily Janissary Band concerts?",
+  "expected_answer": "The Military Museum in Beyoglu/Taksim is a good choice for history lovers, with 5,000 pieces from the Ottoman era through WWII, including a huge Byzantine chain from the 1453 siege of Constantinople. It also offers Janissary Band concerts in the yard each afternoon at 15:00 in traditional uniforms.",
+  "source": "Beyoglu / Taksim / New City / Military Museum",
+  "source_text": "### Military Museum\nNeighbourhood: Beyoglu / Taksim / New City\nCategory: see\nAddress: Cumhuriyet Cd, Harbiye\nHours: Wed-Sun 09:00-17:00\nDescription: Among the exhibition of this museum are five thousand pieces from the Ottoman era through WWII, with the most prominent piece possibly being the huge chain that the Byzantines stretched across the mouth of the Golden Horn to keep out the Sultan's navy in 1453 during the siege of Constantinople. In the yard of the museum, the Janissary Band (Mehter Takımı), the world’s oldest military band gives concerts of march music in traditional uniforms each ",
+  "keep": true
+ },
+ {
+  "question": "I'm near the Bosphorus and I love peaceful gardens—what free European-side garden was built with Shimonoseki support and has a tea room, ponds, waterfalls, and a cherry lane?",
+  "expected_answer": "You should visit Baltalimanı Japanese Garden on the European Bosphorus side. It is free, was built with support from Shimonoseki, and features a tea room, ponds, waterfalls, and a cherry lane.",
+  "source": "European Bosphorus / Baltalimanı Japanese Garden",
+  "source_text": "### Baltalimanı Japanese Garden\nNeighbourhood: European Bosphorus\nCategory: see\nHours: Daily 8:00-19:00 (summer), 8:00-17:00 (winter)\nPrice: Free\nDescription: Built with support of Shimonoseki, one of Istanbul's sister cities, the garden features a tea room, ponds, waterfalls, as well as a cherry lane.",
+  "keep": false
+ },
+ {
+  "question": "I’m looking for cherry blossoms and quiet Bosphorus spots in Istanbul—do you know a free garden on the European side with ponds and waterfalls?",
+  "expected_answer": "Baltalimanı Japanese Garden is a free spot on the European Bosphorus side and is a good choice for cherry blossoms, with ponds, waterfalls, and a cherry lane. It is open daily from 8:00-19:00 in summer and 8:00-17:00 in winter.",
+  "source": "European Bosphorus / Baltalimanı Japanese Garden",
+  "source_text": "### Baltalimanı Japanese Garden\nNeighbourhood: European Bosphorus\nCategory: see\nHours: Daily 8:00-19:00 (summer), 8:00-17:00 (winter)\nPrice: Free\nDescription: Built with support of Shimonoseki, one of Istanbul's sister cities, the garden features a tea room, ponds, waterfalls, as well as a cherry lane.",
+  "keep": true
+ },
+ {
+  "question": "I'm in Galata/Karakoy and I'd like to see a mini-park with Ottoman, Turkish, and world landmarks in one place. Which one should I visit?",
+  "expected_answer": "You should visit Miniaturk in Galata/Karakoy. It is the first miniature park in Istanbul and shows icons of many cultures and civilizations, including Ottoman, Turkish, and world landmarks.",
+  "source": "Galata / Karakoy / Miniaturk",
+  "source_text": "### Miniaturk\nNeighbourhood: Galata / Karakoy\nCategory: see\nAddress: İmrahor Cd 7, Sütlüce\nHours: Daily 09:00-18:00\nPrice: 250 TL; concession for domestic visitors\nDescription: It was built in 2001 and is the first miniature park in Istanbul (the world's largest miniature park in respect to its model area). The park hosts icons of many cultures and civilizations. Models vary from the Hagia Sophia to Galata Tower, from Safranbolu Houses to the Sumela Monastery in Trabzon, from Qubbat As-Sakhrah to the ruins of Mount Nemrut. In addition, some works that have not survived into the present, such a",
+  "keep": false
+ },
+ {
+  "question": "I'm near Galata and want to see a miniature park with iconic landmarks from many civilizations—anything you'd recommend?",
+  "expected_answer": "Miniaturk is a great recommendation near Galata/Karakoy, as it is the first miniature park in Istanbul and displays icons from many cultures and civilizations. It is open daily from 09:00-18:00 and costs 250 TL, with a concession for domestic visitors.",
+  "source": "Galata / Karakoy / Miniaturk",
+  "source_text": "### Miniaturk\nNeighbourhood: Galata / Karakoy\nCategory: see\nAddress: İmrahor Cd 7, Sütlüce\nHours: Daily 09:00-18:00\nPrice: 250 TL; concession for domestic visitors\nDescription: It was built in 2001 and is the first miniature park in Istanbul (the world's largest miniature park in respect to its model area). The park hosts icons of many cultures and civilizations. Models vary from the Hagia Sophia to Galata Tower, from Safranbolu Houses to the Sumela Monastery in Trabzon, from Qubbat As-Sakhrah to the ruins of Mount Nemrut. In addition, some works that have not survived into the present, such a",
+  "keep": true
+ },
+ {
+  "question": "I’m in Istanbul and love scenic riverside strolls and historic neighborhoods—what sights and walks would you recommend along the Golden Horn’s European banks in Fener, Balat, and Eyup?",
+  "expected_answer": "The Golden Horn’s European banks in Fener, Balat, and Eyup are a good choice for scenic riverside strolls and historic neighborhoods. This district of Istanbul runs along the western, European coast of the Bosphorus and includes the areas around the Golden Horn banks west of the city walls or the inner beltway (O-1).",
+  "source": "Golden Horn (Fener, Balat, Eyup) / None",
+  "source_text": "## Golden Horn (Fener, Balat, Eyup)\nSide: European  \nThe Golden Horn (Turkish: Haliç) is the district of Istanbul surrounding the banks of the body of water of the same name, which is a bay of the Bosphorus along its western, European coast.  \nThis article focuses on the areas around the Golden Horn banks west of the city walls or the inner beltway (O-1). For the southeastern and the northern banks, often visited on a combined trip to the area, see the articles for the Old City and Galata districts, respectively.  \n### Understand",
+  "keep": false
+ },
+ {
+  "question": "I’d love to explore hidden waterfront neighborhoods along Istanbul’s Golden Horn west of the city walls—do you have a recommendation for something to do or see there?",
+  "expected_answer": "I recommend exploring the Golden Horn neighborhoods of Fener, Balat, and Eyup on Istanbul’s European side. They surround the banks of the Golden Horn west of the city walls, along the bay of the Bosphorus on its western coast.",
+  "source": "Golden Horn (Fener, Balat, Eyup) / None",
+  "source_text": "## Golden Horn (Fener, Balat, Eyup)\nSide: European  \nThe Golden Horn (Turkish: Haliç) is the district of Istanbul surrounding the banks of the body of water of the same name, which is a bay of the Bosphorus along its western, European coast.  \nThis article focuses on the areas around the Golden Horn banks west of the city walls or the inner beltway (O-1). For the southeastern and the northern banks, often visited on a combined trip to the area, see the articles for the Old City and Galata districts, respectively.  \n### Understand",
+  "keep": true
+ },
+ {
+  "question": "I like relaxed bars with good décor and ambience, and I'm in Kadikoy—how does Karga compare with other nearby bars for a relaxing drink?",
+  "expected_answer": "Karga is a good choice for a relaxed drink in Kadikoy, with finely decorated interiors, wooden ceilings and floors, and a small yard at the back. It is a bar in a three-storey old building on Kadife Sk 16 and is open daily from 12:00 to 02:00.",
+  "source": "Kadikoy / Karga",
+  "source_text": "### Karga\nNeighbourhood: Kadikoy\nCategory: drink\nAddress: Kadife Sk 16, Caferağa\nHours: Daily 12:00-02:00\nDescription: A finely decorated bar in a three-storey old building with wooden ceilings and floors. Also has a small yard at the back.",
+  "keep": true
+ },
+ {
+  "question": "I’m near Kadikoy and I’d love a bar with wooden ceilings and a small yard—where should I go?",
+  "expected_answer": "You should go to Karga in Kadikoy. It is a finely decorated bar in a three-storey old building with wooden ceilings and floors, and it has a small yard at the back.",
+  "source": "Kadikoy / Karga",
+  "source_text": "### Karga\nNeighbourhood: Kadikoy\nCategory: drink\nAddress: Kadife Sk 16, Caferağa\nHours: Daily 12:00-02:00\nDescription: A finely decorated bar in a three-storey old building with wooden ceilings and floors. Also has a small yard at the back.",
+  "keep": false
+ },
+ {
+  "question": "I’m in Istanbul and I like history-focused attractions. What should I see in the Princes’ Islands?",
+  "expected_answer": "You should see the Islands Museum in the Princes' Islands. It describes the islands from prehistoric times to the present day and is open Tue-Sun 10:30-18:00.",
+  "source": "Princes' Islands / Islands Museum",
+  "source_text": "### Islands Museum\nNeighbourhood: Princes' Islands\nCategory: see\nAddress: Aya Nikola Mevkii, Büyükada\nHours: Tue-Sun 10:30-18:00\nDescription: Describing the islands from prehistoric times to the present day.",
+  "keep": false
+ },
+ {
+  "question": "I’m interested in history-focused visits and I’m heading to Büyükada. How does Islands Museum compare with other attractions there?",
+  "expected_answer": "Islands Museum is a good history-focused choice in Büyükada, as it describes the islands from prehistoric times to the present day. It is located at Aya Nikola Mevkii and is open Tue-Sun from 10:30 to 18:00.",
+  "source": "Princes' Islands / Islands Museum",
+  "source_text": "### Islands Museum\nNeighbourhood: Princes' Islands\nCategory: see\nAddress: Aya Nikola Mevkii, Büyükada\nHours: Tue-Sun 10:30-18:00\nDescription: Describing the islands from prehistoric times to the present day.",
+  "keep": true
+ },
+ {
+  "question": "I’m in Sultanahmet and I’d love to explore Orthodox heritage. Is St George’s Cathedral worth seeing?",
+  "expected_answer": "Yes, St George’s Cathedral is worth seeing for Orthodox heritage, as it has housed the senior Eastern Orthodox Patriarchate since 1586. Its interior is lavish, and it is located in Sultanahmet on Dr Sadık Ahmet Cd 19.",
+  "source": "Sultanahmet / Old City / St George's Cathedral",
+  "source_text": "### St George's Cathedral\nNeighbourhood: Sultanahmet / Old City\nCategory: see\nAddress: Dr Sadık Ahmet Cd 19\nHours: 08:30-16:00\nDescription: This is modest from the outside, as the Ottomans would not permit non-Muslim religious buildings to rival the mosques. The interior is lavish but its chief importance is as the senior Eastern Orthodox church. Their Patriarchate has been housed here since 1586 when they were ejected from Agia Sophia.",
+  "keep": true
+ },
+ {
+  "question": "I’m near the Old City and I’m looking for a lavish interior—what Eastern Orthodox church at Dr Sadık Ahmet Cd 19 should I see?",
+  "expected_answer": "You should see St George's Cathedral at Dr Sadık Ahmet Cd 19 in Sultanahmet / Old City. It has a lavish interior and is the senior Eastern Orthodox church, with the Patriarchate housed there since 1586.",
+  "source": "Sultanahmet / Old City / St George's Cathedral",
+  "source_text": "### St George's Cathedral\nNeighbourhood: Sultanahmet / Old City\nCategory: see\nAddress: Dr Sadık Ahmet Cd 19\nHours: 08:30-16:00\nDescription: This is modest from the outside, as the Ottomans would not permit non-Muslim religious buildings to rival the mosques. The interior is lavish but its chief importance is as the senior Eastern Orthodox church. Their Patriarchate has been housed here since 1586 when they were ejected from Agia Sophia.",
+  "keep": false
+ },
+ {
+  "question": "I’m in Istanbul and I’m really interested in ruins and good views—what might I expect to see at Yoros Castle?",
+  "expected_answer": "Yoros Castle is a ruined Byzantine castle in Asian Bosphorus with great views over the area. You can expect to see the remains of a castle that the Ottomans kept in good repair until 1783, though interior structures like its mosque are lost.",
+  "source": "Asian Bosphorus / Yoros Castle",
+  "source_text": "### Yoros Castle\nNeighbourhood: Asian Bosphorus\nCategory: see\nAddress: Fener Yolu\nDescription: Ruined castle established by the Byzantines and held for 40 years by the Genoese. The Ottomans kept it in good repair to 1783 then it fell derelict. Interior structures such as its mosque are lost and you mainly come for the view.",
+  "keep": false
+ },
+ {
+  "question": "I'm near the Asian Bosphorus and I’d love to see a ruined castle with scenic views—can you recommend one and tell me a bit about its history?",
+  "expected_answer": "Yoros Castle in the Asian Bosphorus is a good choice for a ruined castle with scenic views. It was established by the Byzantines, held for 40 years by the Genoese, and later kept in good repair by the Ottomans until 1783.",
+  "source": "Asian Bosphorus / Yoros Castle",
+  "source_text": "### Yoros Castle\nNeighbourhood: Asian Bosphorus\nCategory: see\nAddress: Fener Yolu\nDescription: Ruined castle established by the Byzantines and held for 40 years by the Genoese. The Ottomans kept it in good repair to 1783 then it fell derelict. Interior structures such as its mosque are lost and you mainly come for the view.",
+  "keep": true
+ },
+ {
+  "question": "I'm arriving at Istanbul airport and I want to use the airport bus or metro, then walk or take a taxi from the nearest stop. What's a good place to do, see, or eat nearby?",
+  "expected_answer": "The Asian Side is a good option because the passage says it is cheaper and more fun to use the bus or metro to get close to your accommodation before walking or taking a taxi. It also notes that public transport apps can help you find nearby stops, stations, terminals, and alternate routes.",
+  "source": "Asian Side / None",
+  "source_text": "## Asian Side\nWhen travelling to Istanbul by air, it is much cheaper (and more fun) to use the bus (or metro system once it is extended) to get as close to your accommodation as possible before walking and/or taking a taxi to where you are staying. Although the public transport may be slightly confusing, taxis/charter buses from the airport are notoriously overpriced.  \nIf public transport is your choice of getting around, consider using smartphone public transportation applications so that you can easily see stops, stations and terminals nearby or see alternate routes for your planned destina",
+  "keep": true 
+ },
+ {
+  "question": "I'm in Istanbul and I want to get to my stay cheaply, preferably by bus or metro. What do you recommend?",
+  "expected_answer": "I recommend using the bus or metro to get as close to your accommodation as possible, then walking or taking a taxi for the last part, since it is much cheaper than airport taxis or charter buses. Public transport can be slightly confusing, so smartphone transit apps can help you find nearby stops, stations, terminals, and alternate routes.",
+  "source": "Asian Side / None",
+  "source_text": "## Asian Side\nWhen travelling to Istanbul by air, it is much cheaper (and more fun) to use the bus (or metro system once it is extended) to get as close to your accommodation as possible before walking and/or taking a taxi to where you are staying. Although the public transport may be slightly confusing, taxis/charter buses from the airport are notoriously overpriced.  \nIf public transport is your choice of getting around, consider using smartphone public transportation applications so that you can easily see stops, stations and terminals nearby or see alternate routes for your planned destina",
+  "keep": true
+ },
+ {
+  "question": "I'm in Istanbul and I'm interested in political history, especially coup-era sites. Can you recommend something to see related to that?",
+  "expected_answer": "The Radio Building in Beyoglu/Taksim on Cumhuriyet Cd in Harbiye is worth seeing for its political history. Built in 1945, it housed TRT’s local radio branch and was occupied by the Army in 1960, 1971, and 1980 to announce coups.",
+  "source": "Beyoglu / Taksim / New City / Radio Building",
+  "source_text": "### Radio Building\nNeighbourhood: Beyoglu / Taksim / New City\nCategory: see\nAddress: Cumhuriyet Cd, Harbiye\nDescription: This building dating back to 1945 houses the local radio branch of the state radio and television corporation of Turkey (TRT). Not exactly an architectural pearl (although fans of the 1940s' totalitarian architecture will likely find its stately façade interesting), but it is prominent for the part it played in the political history of Turkey: It was occupied three times by the Army, in 1960, 1971, and most recently in 1980, when the radio was decidedly the broadcast type ra",
+  "keep": false
+ },
+ {
+  "question": "I'm near Cumhuriyet Cd in Harbiye and would love to see the 1945 Radio Building. Can you suggest it?",
+  "expected_answer": "Yes, the Radio Building on Cumhuriyet Cd in Harbiye is worth seeing. Built in 1945, it houses TRT’s local radio branch and is known for its prominent façade and political history, including army occupations in 1960, 1971, and 1980.",
+  "source": "Beyoglu / Taksim / New City / Radio Building",
+  "source_text": "### Radio Building\nNeighbourhood: Beyoglu / Taksim / New City\nCategory: see\nAddress: Cumhuriyet Cd, Harbiye\nDescription: This building dating back to 1945 houses the local radio branch of the state radio and television corporation of Turkey (TRT). Not exactly an architectural pearl (although fans of the 1940s' totalitarian architecture will likely find its stately façade interesting), but it is prominent for the part it played in the political history of Turkey: It was occupied three times by the Army, in 1960, 1971, and most recently in 1980, when the radio was decidedly the broadcast type ra",
+  "keep": true
+ },
+ {
+  "question": "I'm in Istanbul and I'd love to compare Ortaköy’s Bosphorus views and artsy cafés with its mosque and kumpir scene—what should I check out?",
+  "expected_answer": "Ortaköy is a great place to check out for its iconic Bosphorus views, the Ortaköy Mosque under the Bosphorus Bridge, and its artsy cafés. It is also well-known for kumpir, and the walk from Beşiktaş takes around 25 minutes along an avenue shaded by huge plane trees.",
+  "source": "European Bosphorus / Ortaköy",
+  "source_text": "### Ortaköy\nNeighbourhood: European Bosphorus\nCategory: see\nDescription: A neighbourhood on the bank of Bosphorus with the Ortaköy Mosque—the baroque mosque under the Bosphorus Bridge, combination of which are one of the most iconic images of Istanbul. This artsy neighbourhood is filled with nice cafes, some of which offer kumpir—a baked potato with various fillings such as mayonnaise, ketchup, pickles, sweetcorn, sausage slices, carrots, mushrooms, Russian salad among others—which the neighbourhood is well-known for, and a perfect view crowded and fun. The way from Beşiktaş takes around 25 mi",
+  "keep": false
+ },
+ {
+  "question": "I'm near Ortaköy and I love good food with a great view—how do the cafes and kumpir compare with the mosque-and-bridge scenery?",
+  "expected_answer": "Ortaköy is a great choice for good food with a view, with artsy cafes that serve kumpir and look out over the Bosphorus. It is also known for the iconic Ortaköy Mosque under the Bosphorus Bridge, one of Istanbul’s most recognizable sights.",
+  "source": "European Bosphorus / Ortaköy",
+  "source_text": "### Ortaköy\nNeighbourhood: European Bosphorus\nCategory: see\nDescription: A neighbourhood on the bank of Bosphorus with the Ortaköy Mosque—the baroque mosque under the Bosphorus Bridge, combination of which are one of the most iconic images of Istanbul. This artsy neighbourhood is filled with nice cafes, some of which offer kumpir—a baked potato with various fillings such as mayonnaise, ketchup, pickles, sweetcorn, sausage slices, carrots, mushrooms, Russian salad among others—which the neighbourhood is well-known for, and a perfect view crowded and fun. The way from Beşiktaş takes around 25 mi",
+  "keep": true
+ },
+ {
+  "question": "I'm in Istanbul and I'd love a rooftop dinner with views of Galata Tower, the Golden Horn, and the Bosphorus. Which Barnathan venue would you recommend?",
+  "expected_answer": "I recommend Barnathan Roof, a rooftop terrace in Galata/Karakoy with views of Galata Tower, the Golden Horn, and the Bosphorus. It serves à la carte breakfast and dinner, and reservations are recommended.",
+  "source": "Galata / Karakoy / Barnathan Istanbul",
+  "source_text": "### Barnathan Istanbul\nNeighbourhood: Galata / Karakoy\nCategory: eat\nAddress: Tımarcı Sk 1, Şahkulu\nHours: daily 08:00–00:30\nDescription: Two venues in the 1892 Barnathan Apartment. Barnathan Garden is a garden restaurant facing Galata Tower, with buffet breakfast, Turkish and international dishes and live music in the evenings. Barnathan Roof is a rooftop terrace with views of Galata Tower, the Golden Horn and the Bosphorus, serving à la carte breakfast and dinner. Reservations recommended.",
+  "keep": true
+ },
+ {
+  "question": "I’m in Galata and I’d love an eatery with a garden, live music, and views of the Tower. Can you recommend one?",
+  "expected_answer": "Barnathan Istanbul in Galata/Karakoy is a great choice, with Barnathan Garden facing Galata Tower, buffet breakfast, Turkish and international dishes, and live music in the evenings. It also has Barnathan Roof with views of Galata Tower, the Golden Horn, and the Bosphorus, and reservations are recommended.",
+  "source": "Galata / Karakoy / Barnathan Istanbul",
+  "source_text": "### Barnathan Istanbul\nNeighbourhood: Galata / Karakoy\nCategory: eat\nAddress: Tımarcı Sk 1, Şahkulu\nHours: daily 08:00–00:30\nDescription: Two venues in the 1892 Barnathan Apartment. Barnathan Garden is a garden restaurant facing Galata Tower, with buffet breakfast, Turkish and international dishes and live music in the evenings. Barnathan Roof is a rooftop terrace with views of Galata Tower, the Golden Horn and the Bosphorus, serving à la carte breakfast and dinner. Reservations recommended.",
+  "keep": false
+ },
+ {
+  "question": "I'm in Golden Horn and I’d love to try halkas plus other traditional sweet-salty cookies. Is there a place you recommend?",
+  "expected_answer": "Akmanoğlu Fırını is a good recommendation in Golden Horn for halkas and other traditional sweet and salty cookies. It is a bakery in Fener, Balat, Eyup, with prices listed at 38-48 TL/kg.",
+  "source": "Golden Horn (Fener, Balat, Eyup) / Akmanoğlu Fırını",
+  "source_text": "### Akmanoğlu Fırını\nNeighbourhood: Golden Horn (Fener, Balat, Eyup)\nCategory: eat\nPrice: 38-48 TL/kg\nDescription: This is the bakery where halkas mentioned in the \"See\" section, as well as a number of other traditional cookies, both sweet and salty, are produced and sold.",
+  "keep": true
+ },
+ {
+  "question": "I'm in Fener/Balat and I’d like some local baked treats—can you recommend anything from Golden Horn bakery, like halkas or traditional cookies?",
+  "expected_answer": "Akmanoğlu Fırını in Fener/Balat is a good choice for local baked treats. It produces and sells halkas, along with other traditional sweet and salty cookies, and the price is 38–48 TL/kg.",
+  "source": "Golden Horn (Fener, Balat, Eyup) / Akmanoğlu Fırını",
+  "source_text": "### Akmanoğlu Fırını\nNeighbourhood: Golden Horn (Fener, Balat, Eyup)\nCategory: eat\nPrice: 38-48 TL/kg\nDescription: This is the bakery where halkas mentioned in the \"See\" section, as well as a number of other traditional cookies, both sweet and salty, are produced and sold.",
+  "keep": false
+ }
+]
