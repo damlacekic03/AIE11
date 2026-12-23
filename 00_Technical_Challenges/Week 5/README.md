@@ -16,7 +16,7 @@ each fact came from.
 | 2. Design (the agent harness) | Harness specification, workflow and infrastructure diagrams | [PROJECT.md](PROJECT.md#task-2-design-the-agent-harness) |
 | 3. Data, context, data strategy | Sources, chunking and indexing, governance | [PROJECT.md](PROJECT.md#task-3-data-context-and-data-strategy) |
 | 4. Build | Running prototype, memory, external tool, deployment, tracing, agent-ready repo | This file, section "Task 4" below |
-| 5. Evaluate | Test set, error analysis, three-level harness, judge validation, scorecard | [EVALUATION.md](EVALUATION.md) |
+| 5. Evaluate | Test set, error analysis, three-level harness, judge validation (agreement with blind hand labels: 11 of 15), scorecard | [EVALUATION.md](EVALUATION.md) |
 | 6. Improve | Before and after table, regression check | [EVALUATION.md](EVALUATION.md#5a-task-6-before-and-after-same-test-set-for-every-version) |
 | 7. Hand off | Guardrails, production readiness, next steps | This file, section "Task 7" below |
 

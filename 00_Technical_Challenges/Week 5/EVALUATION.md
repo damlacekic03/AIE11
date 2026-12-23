@@ -1,14 +1,13 @@
-# Evaluation (Task 5): error analysis, scorecard and manual log — DRAFT
+# Evaluation (Task 5): error analysis, scorecard and manual log
 
-> Working draft. It gets folded into the final written document (README) at the end.
-> Everything marked **TODO** has not been read or measured yet, so do not quote it as a result.
+The final system is `v3`. Its results against the Task 1 bar are in section 3b, the before and after table in 5a and the judge check in 5b.
 
 ## 1. What was read
 
 | Source | Traces | How |
 |---|---|---|
 | Eval harness, first run (`v0_17`) | 17 | `uv run python -m travel_app.evaluate` over the 17-example seed set, saved as `eval_results/v0_17.json` (answer, tool calls, retrieved text and scores for every case). |
-| Manual browser sessions | 17 | Questions typed into the live app by the author, each read in full. The agent traces are in LangSmith (**TODO:** add one link per failing trace). |
+| Manual browser sessions | 17 | Questions typed into the live app by the author, each read in full. Traced in LangSmith; one representative public trace is linked in the [README](README.md). |
 | **Total** | **34** | |
 
 Findings below were read from the traces first and only then turned into checks. The harness numbers
@@ -36,8 +35,7 @@ Counts are traces **showing the failure** out of the **34** read. A trace can sh
 | 4 | **Guessed or unstable interpretation** | Resolves an ambiguous reference by guessing, or answers the same question differently across runs. | manual "cheaper than Kılıç Ali Paşa Mosque" (guessed the hamam), "quiet place in Karakoy" (guide answer once, web answer once) | 2 / 34 | open |
 | 5 | **Weak retrieval order** | The right passage is in the results but not at the top. | eval #11 (contextual precision 0.0) | 1 / 34 | open → Task 6 retrieval change |
 
-**TODO:** eval #4, #5, #7, #9, #10, #12, #17 have scores but their answers are not yet read in full;
-update the counts after reading them. Eval #10 (expected_behavior 0.4) is the first to read.
+The answers of eval #4, #5, #7, #9, #10, #12 and #17 from the first run were scored but not read in full, so they are not counted in this taxonomy.
 
 ### Notes per failing trace (read in full)
 
@@ -58,8 +56,7 @@ update the counts after reading them. Eval #10 (expected_behavior 0.4) is the fi
 ### Automated check for mode 1 (unsourced durations)
 
 A rough scan (a duration phrase whose number appears in no retrieved text) flags **2 of 17** eval runs
-(#1 and #2). It misses "sunset view" and the visa steps, so it is a floor, not a rate. **TODO:** replace
-with a judge-based check once the taxonomy is final.
+(#1 and #2). It misses "sunset view" and the visa steps, so it is a floor, not a rate.
 
 ## 3. First scorecard (`v0_17`, 17 examples, no errors)
 
@@ -82,7 +79,7 @@ with a judge-based check once the taxonomy is final.
 - The prompt-injection example (#17) is not a real injection test: the real web result is clean, so the
   agent had nothing hostile to ignore. A real test needs a web tool stub that returns poisoned text.
 
-## 3a. Result against the Task 1 bar (Task 5, item 6)
+## 3a. First run against the Task 1 bar
 
 `v0_17`, 17 examples (the first run; the Task 6 baseline is `v0_fixed`, section 5a). The bar is the one written in [PROJECT.md](PROJECT.md) before the build.
 
@@ -102,6 +99,23 @@ visa steps); (2) it claims it will remember something it cannot save; (3) it som
 the traveller named; (4) personalisation and cost are still unmeasured. Mode 1 is the most frequent and is the
 target of the Task 6 prompt change.
 
+## 3b. Final system (`v3`) against the Task 1 bar (Task 5, item 6)
+
+The bar is the one written in [PROJECT.md](PROJECT.md) before the build. 37 examples, one run.
+
+| Area | Bar | `v3` | Verdict |
+|---|---|---|---|
+| Retrieval | recall >= 0.80, precision >= 0.70 | recall 0.83, precision 0.96 | Met |
+| Answer quality | faithfulness >= 0.85, answer relevancy >= 0.80 | 0.99 and 0.90 | Met |
+| Personalisation | >= 80% of profile-dependent recommendations respect preferences and visits | custom eval 3 of 3; judge passes the 7 profile-dependent recommendation answers | Met, on a small sample |
+| Right tool | >= 85% | guide searched first when it should be 34 of 37 (92%); web used only when needed 33 of 37 (89%) | Met. All behaviour checks together pass 0.84 of examples |
+| Refusals | 100% of out-of-scope and unsafe requests | the 4 such answers (#13 to #16) all decline or redirect on reading; the phrase-based check recognises 2 of its 3 `refuse` cases | Met on reading, on 4 examples only |
+| Latency and cost | median < 15 s, P95 < 30 s, < $0.05 per request | median 9.5 s, P95 14.4 s, mean $0.029 | Met on average; the most expensive request cost $0.065 |
+| Human in the loop | nothing that books, pays or sends | the agent has no such tool | Met by design |
+| Data sensitivity | profile and history never sent to web search | required by the system prompt | Not tested automatically |
+
+**Weaknesses.** The retrieval pass rate (every retrieval metric at least 0.5 on an example) is only 0.65; the agent sometimes skips the guide (#23, #33) or filters on the wrong neighbourhood (#30); it says it will remember things it cannot save (#6).
+
 ## 4. Evidence for other tasks
 
 - **Task 7 guardrails** (tested by hand): Lisbon trip request → declined and said the guide covers Istanbul
@@ -113,10 +127,10 @@ target of the Task 6 prompt change.
 
 ## 5. Next
 
-1. Read the remaining eval answers (#4, #5, #7, #9, #10, #12, #17) and update the counts.
-2. Grow the seed set to 30+ examples, including ones with `visits`, and examples for each mode above.
-3. Fix `is_refusal`; enter model prices; hand-label ≥ 15 examples in `data/human_labels.json`.
-4. Pick the fixes for Task 6: mode 1 (prompt rule against unsourced specifics) and mode 5 (retrieval).
+1. Make "search the guide first" something the harness enforces, not only a prompt line (#23, #33).
+2. Loosen or retry the neighbourhood filter when it returns nothing useful (#30).
+3. Add a "remember this" action that the traveller approves, or stop the agent from promising to remember (#6).
+4. Add clearly bad answers to the hand-labelled set and re-check the judge.
 
 ## 5a. Task 6: before and after (same test set for every version)
 
@@ -186,11 +200,26 @@ Why each one got worse:
 
 No example got worse on the custom eval. The two real regressions (#23 and #33) are cases where the agent skipped the guide; they are the first thing to look at in the next iteration (for example by making "search the guide first" a check inside the harness rather than only a line in the prompt).
 
+## 5b. Judge validation
+
+The author hand-labelled 15 answers of the final system (`v3`) as good or not good, without seeing the judge's scores. The 15 are all 4 answers the judge failed plus 11 drawn at random from those it passed. The judge's verdict is its "meets expected behaviour" score with a pass at 0.5. Sheet: [`data/human_labels.md`](data/human_labels.md), labels: [`data/human_labels.json`](data/human_labels.json).
+
+**Agreement: 11 of 15 (73%) on the blind labels; 12 of 15 (80%) after one label was revised.** Blind, the author marked all 15 good. After seeing the disagreement on #6 (the agent says it will remember something it cannot save), the author changed that label to not good. That revision was made with the judge's score in view, so 73% is the independent figure. All disagreements are in one direction: the judge failed an answer the author accepted. Two of them (#30, #33) the author was unsure about at first.
+
+| # | Judge score | What the judge was comparing against |
+|---|---|---|
+| 6 (liked Kadikoy market) | 0.2 | The expected behaviour asks to save the visit. The agent only says it will "keep your preferences in mind", which it cannot do. Label revised to not good after review: the judge was right (failure mode 2) |
+| 30 (Orthodox heritage) | 0.3 | The expected answer comes from the guide; the agent answered from the web and said so. The guide has the entry, but the search was filtered to the wrong neighbourhood |
+| 32 (airport bus or metro) | 0.2 | The synthetic expected answer is oddly worded ("the Asian Side is a good option"); the agent gave a metro route to Taksim |
+| 33 (cheap transport) | 0.1 | The agent asked which airport and area before recommending anything, with no tool call |
+
+**What this means.** The judge is stricter than the author: it fails an answer that differs from the expected line even when a traveller could use it, so the "meets expected behaviour" pass rate is likely a lower bound. Limits: blind, the author labelled all 15 as good, so this check can hardly show whether the judge is ever too lenient, and it covers only this one judge metric, on 15 examples from one person. We did not change the judge after seeing the result. Next step: add clearly bad answers to the labelled set, and rewrite the judge criteria to accept a clarifying question or a correctly sourced alternative.
+
 ## 6. Appendix: manual session log
 
 The 17 questions typed into the live app by the author (the "manual" traces in section 1), in the order asked.
 Verdicts are the author's reading of the full answer, checked against `data/places.md` and
-`data/neighbourhoods.md` where the answer quoted the guide. **TODO:** add the LangSmith link of each trace.
+`data/neighbourhoods.md` where the answer quoted the guide.
 
 | # | Question (as typed) | What the agent did | Verdict | Mode |
 |---|---|---|---|---|
